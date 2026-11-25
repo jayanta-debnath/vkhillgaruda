@@ -136,6 +136,7 @@ flutter:
     - assets/images/SangeetSeva/AddRequest.png
     - assets/images/SangeetSeva/ViewProfiles.png
     - assets/images/SangeetSeva/RegisteredEvents.png
+    - assets/images/SangeetSeva/AddEvent.png
     
 
   # An image asset can refer to one or more resolution-specific "variants", see

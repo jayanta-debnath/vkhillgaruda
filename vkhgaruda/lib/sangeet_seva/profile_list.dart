@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:synchronized/synchronized.dart';
-import 'package:vkhgaruda/sangeet_seva/record_page.dart';
+import 'package:vkhgaruda/sangeet_seva/profile.dart';
+import 'package:vkhgaruda/sangeet_seva/profile_details.dart';
 import 'package:vkhpackages/vkhpackages.dart';
 import 'package:vkhgaruda/sangeet_seva/datatypes.dart';
 
@@ -76,7 +77,7 @@ class _ProfileListState extends State<ProfileList> {
         Navigator.push(
             context,
             MaterialPageRoute(
-                builder: (context) => RecordPage(
+                builder: (context) => Profile(
                       title: _performers[index].name,
                       profile: _performers[index],
                     )));
@@ -138,7 +139,7 @@ class _ProfileListState extends State<ProfileList> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => RecordPage(
+                        builder: (context) => ProfileDetails(
                           title: "Add new profile",
                         ),
                       ),

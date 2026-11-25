@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:vkhgaruda/sangeet_seva/record_page.dart';
+import 'package:vkhgaruda/sangeet_seva/profile.dart';
 import 'package:vkhgaruda/sangeet_seva/slot_selection.dart';
 import 'package:vkhgaruda/sangeet_seva/ssconst.dart';
 import 'package:vkhpackages/vkhpackages.dart';
@@ -980,8 +980,9 @@ class _EventDetailsState extends State<EventDetails> {
                               Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                      builder: (context) => RecordPage(
-                                            title: "Profile",
+                                      builder: (context) => Profile(
+                                            title: _mainPerformer?.name ??
+                                                "Profile",
                                             profile: _mainPerformer,
                                           )));
                             }),

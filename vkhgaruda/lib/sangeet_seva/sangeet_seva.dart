@@ -2,7 +2,8 @@ import 'dart:async';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:synchronized/synchronized.dart';
-import 'package:vkhgaruda/sangeet_seva/record_page.dart';
+import 'package:vkhgaruda/sangeet_seva/profile.dart';
+import 'package:vkhgaruda/sangeet_seva/profile_details.dart';
 import 'package:vkhgaruda/sangeet_seva/profile_list.dart';
 import 'package:vkhgaruda/sangeet_seva/event_list.dart';
 import 'package:vkhgaruda/sangeet_seva/sswelcome.dart';
@@ -120,7 +121,8 @@ class _SangeetSevaState extends State<SangeetSeva> {
                                         Navigator.push(
                                           context,
                                           MaterialPageRoute(
-                                            builder: (context) => RecordPage(
+                                            builder: (context) =>
+                                                ProfileDetails(
                                               title: "Add new profile",
                                             ),
                                           ),
@@ -155,6 +157,31 @@ class _SangeetSevaState extends State<SangeetSeva> {
                                 ]),
                               ),
 
+                              // add new event
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Stack(children: [
+                                  Widgets().createImageButton(
+                                      context: context,
+                                      image:
+                                          "assets/images/SangeetSeva/AddEvent.png",
+                                      imageOnRight: true,
+                                      text: "Add new event",
+                                      onPressed: () {
+                                        // Navigator.push(
+                                        //   context,
+                                        //   MaterialPageRoute(
+                                        //     builder: (context) => ProfileList(
+                                        //       title: 'Performer Profiles',
+                                        //       icon: widget.splashImage,
+                                        //     ),
+                                        //   ),
+                                        // );
+                                      },
+                                      fixedWidth: 250),
+                                ]),
+                              ),
+
                               // view registered events
                               Padding(
                                 padding: const EdgeInsets.all(8.0),
@@ -173,7 +200,7 @@ class _SangeetSevaState extends State<SangeetSeva> {
                                     image:
                                         "assets/images/SangeetSeva/RegisteredEvents.png",
                                     context: context,
-                                    imageOnRight: true,
+                                    imageOnRight: false,
                                     fixedWidth: 250),
                               ),
                             ])))
