@@ -123,7 +123,6 @@ class _EventListState extends State<EventList> {
 
     setState(() {
       _isLoading = true;
-      _isSecondaryLoading = true;
     });
 
     // populate events list
@@ -135,6 +134,10 @@ class _EventListState extends State<EventList> {
     int count = 0;
     int totalEvents = 0;
     if (kvs.isNotEmpty) {
+      setState(() {
+        _isSecondaryLoading = true;
+      });
+
       for (var kv in kvs.entries) {
         List eventLinksRaw = kv.value;
         totalEvents += eventLinksRaw.length;
@@ -168,20 +171,21 @@ class _EventListState extends State<EventList> {
                     }
                   },
                 );
+              }
 
-                // check if all the events are fetched
-                count++;
-                if (count >= totalEvents) {
-                  setState(() {
-                    _isSecondaryLoading = false;
-                  });
-                }
+              // check if all the events are fetched
+              count++;
+              if (count >= totalEvents) {
+                setState(() {
+                  _isSecondaryLoading = false;
+                });
               }
             },
           );
         }
       }
     }
+
     setState(() {
       _isLoading = false;
     });
