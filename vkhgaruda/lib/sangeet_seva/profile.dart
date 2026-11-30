@@ -294,6 +294,7 @@ class _ProfileState extends State<Profile> {
             ),
           ),
         ),
+        if (_isLoading) LoadingOverlay(image: widget.splashImage),
       ],
     );
   }

@@ -21,14 +21,14 @@ class EventList extends StatefulWidget {
       required this.eventLstType});
 
   @override
-  State<EventList> createState() => _EventListState();
+  State<EventList> createState() => EventListState();
 }
 
 // hint: put the global key as a member of the calling class
 // instantiate this class with a global key
 // final GlobalKey<_EventListState> _keySummary = GlobalKey<_EventListState>();
 
-class _EventListState extends State<EventList> {
+class EventListState extends State<EventList> {
   // scalars
   bool _isLoading = false;
   DateTime _lastCallbackInvoked = DateTime.now();
@@ -143,8 +143,8 @@ class _EventListState extends State<EventList> {
       String dbpath =
           "${Const().dbrootSangeetSeva}/EventsByMobile/${widget.profile.mobile}";
 
-      Map<String, dynamic> json = await FB().getJsonByDateRange(
-          path: dbpath, startDate: _startDate, endDate: _endDate);
+      Map<String, dynamic> json =
+          await FB().getJsonByDateRange(path: dbpath, startDate: _startDate);
 
       // loop through dates
       for (Map json2Raw in json.values) {
@@ -155,18 +155,18 @@ class _EventListState extends State<EventList> {
           Map<String, dynamic> json3 = Map<String, dynamic>.from(json3Raw);
           _events.add(EventRecord.fromJson(json3));
         }
-
-        // sort the events
-        _events.sort((a, b) {
-          if (a.date.isBefore(b.date)) {
-            return -1;
-          } else if (a.date.isAfter(b.date)) {
-            return 1;
-          } else {
-            return 0;
-          }
-        });
       }
+
+      // sort the events
+      _events.sort((a, b) {
+        if (a.date.isBefore(b.date)) {
+          return -1;
+        } else if (a.date.isAfter(b.date)) {
+          return 1;
+        } else {
+          return 0;
+        }
+      });
     } else if (widget.eventLstType == "ByDate") {
       String dbpath = "${Const().dbrootSangeetSeva}/EventsByDate";
       Map<String, dynamic> kvs = await FB().getValuesByDateRange(
