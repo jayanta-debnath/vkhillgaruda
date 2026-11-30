@@ -26,7 +26,7 @@ class EventList extends StatefulWidget {
 
 // hint: put the global key as a member of the calling class
 // instantiate this class with a global key
-// final GlobalKey<_EventListState> _keySummary = GlobalKey<_EventListState>();
+// final GlobalKey<EventListState> _keySummary = GlobalKey<EventListState>();
 
 class EventListState extends State<EventList> {
   // scalars

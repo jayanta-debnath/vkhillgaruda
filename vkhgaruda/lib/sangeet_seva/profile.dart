@@ -31,6 +31,7 @@ class _ProfileState extends State<Profile> {
   // scalars
   final Lock _lock = Lock();
   bool _isLoading = true;
+  final GlobalKey<EventListState> _keyEventList = GlobalKey<EventListState>();
 
   // lists
 
@@ -72,8 +73,6 @@ class _ProfileState extends State<Profile> {
       String dbdate = DateFormat("yyyy-MM-dd").format(DateTime.now());
       String dbpath = "${Const().dbrootGaruda}/Deepotsava/Sales/$dbdate";
 
-      // refresh all child widgets
-
       // listen for database events
       _addListeners(dbpath);
     });
@@ -81,6 +80,9 @@ class _ProfileState extends State<Profile> {
     setState(() {
       _isLoading = false;
     });
+
+    // refresh all child widgets
+    _keyEventList.currentState?.refresh();
   }
 
   void _addData(Map data) {
@@ -281,6 +283,7 @@ class _ProfileState extends State<Profile> {
 
                       // list of events
                       EventList(
+                          key: _keyEventList,
                           profile: widget.profile,
                           eventLstType: "ByMobile",
                           startDate: DateTime.now()),
