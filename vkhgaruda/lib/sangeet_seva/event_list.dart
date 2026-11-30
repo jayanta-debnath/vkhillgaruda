@@ -307,9 +307,6 @@ class EventListState extends State<EventList> {
           child: Column(
             children: [
               // filters
-              SizedBox(
-                height: 8,
-              ),
               RadioRow(
                   items: ["Upcoming events", "All events"],
                   onChanged: (value) {
@@ -322,9 +319,10 @@ class EventListState extends State<EventList> {
                     }
                   }),
 
-              Divider(),
-
               // list of events
+              SizedBox(
+                height: 8,
+              ),
               Widgets().createTopLevelResponsiveContainer(context, [
                 // your widgets here
                 ...List.generate(_events.length, (index) {

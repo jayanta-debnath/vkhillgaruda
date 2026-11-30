@@ -275,15 +275,6 @@ class _ProfileState extends State<Profile> {
                       // profile header
                       _createProfileHeader(context),
 
-                      // banner for list of events
-                      SizedBox(
-                        height: 20,
-                      ),
-                      Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text("List of events",
-                              style:
-                                  Theme.of(context).textTheme.headlineMedium)),
                       Divider(),
 
                       // list of events
