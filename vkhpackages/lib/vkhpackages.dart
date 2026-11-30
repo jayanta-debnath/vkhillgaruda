@@ -23,3 +23,4 @@ export 'widgets/list_tile_compact.dart';
 export 'widgets/responsive_scaffold.dart';
 export 'widgets/single_bar_chart.dart';
 export 'widgets/kv_table.dart';
+export 'widgets/slim_button.dart';

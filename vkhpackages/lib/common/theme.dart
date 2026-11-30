@@ -21,10 +21,11 @@ class ThemeCreator {
       scaffoldBackgroundColor: Colors.grey[100],
       colorScheme: ColorScheme.light(
         primary: primaryColor,
+        primaryContainer: Color.lerp(primaryColor, Colors.white, 0.9)!,
+        onPrimary: Colors.white, // Light text color for dark primary
         secondary: Color.lerp(primaryColor, Colors.white, 0.95)!,
-        surface: surfaceColor,
-        onPrimary: surfaceColor,
         onSecondary: primaryColor,
+        surface: surfaceColor,
         onSurface: Colors.black,
       ),
 
@@ -127,6 +128,9 @@ class ThemeCreator {
         thumbColor: WidgetStateProperty.all(primaryColor),
         trackColor: WidgetStateProperty.all(primaryColor.withOpacity(0.5)),
       ),
+
+      // Divider
+      dividerTheme: DividerThemeData(color: Colors.grey[300]),
 
       // tabbed bar
       tabBarTheme: TabBarThemeData(

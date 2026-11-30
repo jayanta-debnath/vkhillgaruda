@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:synchronized/synchronized.dart';
 
 class TabSettings extends StatefulWidget {
   const TabSettings({super.key});
@@ -13,11 +12,13 @@ class TabSettings extends StatefulWidget {
 // final GlobalKey<TabSettingsState> _keySummary = GlobalKey<TabSettingsState>();
 
 class TabSettingsState extends State<TabSettings> {
-  final Lock _lock = Lock();
+  // scalers
   bool _isLoading = false;
 
   // lists
   final List<String> _events = [];
+
+  // controllers, listeners and focus nodes
 
   @override
   void initState() {
@@ -41,18 +42,6 @@ class TabSettingsState extends State<TabSettings> {
       _isLoading = true;
     });
 
-    // access control
-
-    await _lock.synchronized(() async {
-      // your code here
-
-      // read database and populate data
-
-      // refresh all child widgets
-
-      // listen for database events
-    });
-
     setState(() {
       _isLoading = false;
     });
@@ -66,26 +55,30 @@ class TabSettingsState extends State<TabSettings> {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child:
-          _isLoading
-              ? Center(child: CircularProgressIndicator())
-              : ListView.builder(
-                itemCount: _events.length + 2,
-                itemBuilder: (BuildContext context, int index) {
-                  // leave some space on top
-                  if (index == 0) {
-                    return SizedBox(height: 10);
-                  }
+      child: _isLoading
+      ? const Center(child: CircularProgressIndicator())
+      : RefreshIndicator(
+        onRefresh: refresh,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // leave some space on top
+              const SizedBox(height: 10),
 
-                  // leave some space at the bottom
-                  if (index == _events.length + 1) {
-                    return SizedBox(height: 100);
-                  }
-
-                  // the actual list widgets
-                  return _createListTile(index - 2);
-                },
+              // the actual list widgets
+              ...List.generate(
+                _events.length,
+                (int index) => _createListTile(index),
               ),
+
+              // leave some space at the bottom
+              const SizedBox(height: 100),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

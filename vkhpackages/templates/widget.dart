@@ -12,6 +12,7 @@ class Summary extends StatefulWidget {
 // instantiate this class with a global key
 // final GlobalKey<SummaryState> _keySummary = GlobalKey<SummaryState>();
 
+// make the class private if no GlobalKey is used
 class SummaryState extends State<Summary> {
   final Lock _lock = Lock();
 
@@ -40,6 +41,6 @@ class SummaryState extends State<Summary> {
 
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    return Container();
   }
 }

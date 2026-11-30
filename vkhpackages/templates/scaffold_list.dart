@@ -12,7 +12,7 @@ class NotificationPage extends StatefulWidget {
   final List<NotificationEntry>? prefilledNotifications;
 
   const NotificationPage(
-      {super.key,
+    {super.key,
       required this.title,
       this.splashImage,
       this.prefilledNotifications});
@@ -71,16 +71,16 @@ class _NotificationPageState extends State<NotificationPage> {
       if (basics != null) {
         _notifications.clear();
         String dbpath =
-            "${Const().dbrootSangeetSeva}/Notifications/Performers/${basics.mobile}";
+        "${Const().dbrootSangeetSeva}/Notifications/Performers/${basics.mobile}";
         if (widget.prefilledNotifications != null) {
           _notifications.addAll(widget.prefilledNotifications!);
         } else {
           Map<String, dynamic> notificationsRaw =
-              await FB().getJson(path: dbpath, silent: true);
+          await FB().getJson(path: dbpath, silent: true);
           _notifications.addAll(notificationsRaw.entries.map(
             (entry) {
               return Utils().convertRawToDatatype(
-                  entry.value, NotificationEntry.fromJson);
+                entry.value, NotificationEntry.fromJson);
             },
           ));
           _notifications.sort((a, b) => b.timestamp.compareTo(a.timestamp));
@@ -101,7 +101,7 @@ class _NotificationPageState extends State<NotificationPage> {
   void _addData(Map data) {
     setState(() {
       _notifications
-          .add(Utils().convertRawToDatatype(data, NotificationEntry.fromJson));
+      .add(Utils().convertRawToDatatype(data, NotificationEntry.fromJson));
       _notifications.sort((a, b) => b.timestamp.compareTo(a.timestamp));
     });
   }
@@ -181,13 +181,16 @@ class _NotificationPageState extends State<NotificationPage> {
           // body
           body: RefreshIndicator(
             onRefresh: refresh,
-            child: Padding(
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(8.0),
-              child: Center(
-                  child: ListView.builder(
-                      itemCount: _notifications.length,
-                      itemBuilder: (BuildContext context, int index) =>
-                          _createNotificationTile(index))),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: List.generate(
+                  _notifications.length,
+                  (int index) => _createNotificationTile(index),
+                ),
+              ),
             ),
           ),
         ),

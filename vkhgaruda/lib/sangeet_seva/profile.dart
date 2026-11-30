@@ -6,13 +6,15 @@ import 'package:intl/intl.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vkhgaruda/sangeet_seva/datatypes.dart';
+import 'package:vkhgaruda/sangeet_seva/event_list.dart';
 import 'package:vkhgaruda/sangeet_seva/profile_details.dart';
 import 'package:vkhpackages/vkhpackages.dart';
 
 class Profile extends StatefulWidget {
   final String title;
   final String? splashImage;
-  final PerformerProfile profile;
+  final PerformerProfile
+      profile; // this page is not expected to update profile info
 
   const Profile(
       {super.key,
@@ -265,6 +267,20 @@ class _ProfileState extends State<Profile> {
                           ],
                         ),
                       ),
+
+                      // banner for list of events
+                      SizedBox(
+                        height: 20,
+                      ),
+                      Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text("List of events",
+                              style:
+                                  Theme.of(context).textTheme.headlineMedium)),
+                      Divider(),
+
+                      // list of events
+                      EventList(profile: widget.profile),
 
                       // leave some space at bottom
                       SizedBox(height: 100),

@@ -2,10 +2,9 @@ import 'dart:async';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:synchronized/synchronized.dart';
-import 'package:vkhgaruda/sangeet_seva/profile.dart';
+import 'package:vkhgaruda/sangeet_seva/event_list_page.dart';
 import 'package:vkhgaruda/sangeet_seva/profile_details.dart';
 import 'package:vkhgaruda/sangeet_seva/profile_list.dart';
-import 'package:vkhgaruda/sangeet_seva/event_list.dart';
 import 'package:vkhgaruda/sangeet_seva/sswelcome.dart';
 import 'package:vkhpackages/vkhpackages.dart';
 
@@ -190,9 +189,9 @@ class _SangeetSevaState extends State<SangeetSeva> {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (context) => EventList(
-                                              title: "List of events",
-                                              splashImage: widget.splashImage),
+                                          builder: (context) => EventListPage(
+                                            title: "List of events",
+                                          ),
                                         ),
                                       );
                                     },

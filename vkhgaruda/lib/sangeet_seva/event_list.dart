@@ -1,7 +1,7 @@
 import 'dart:async';
-
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:intl/intl.dart';
 import 'package:vkhgaruda/sangeet_seva/event_details.dart';
 import 'package:vkhgaruda/sangeet_seva/ssconst.dart';
@@ -10,23 +10,27 @@ import 'package:vkhpackages/vkhpackages.dart';
 import 'package:vkhgaruda/sangeet_seva/datatypes.dart';
 
 class EventList extends StatefulWidget {
-  final String title;
-  final String? splashImage;
-
-  const EventList({super.key, required this.title, this.splashImage});
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final PerformerProfile profile;
+  const EventList(
+      {super.key, this.startDate, this.endDate, required this.profile});
 
   @override
-  // ignore: library_private_types_in_public_api
-  _EventListState createState() => _EventListState();
+  State<EventList> createState() => _EventListState();
 }
+
+// hint: put the global key as a member of the calling class
+// instantiate this class with a global key
+// final GlobalKey<_EventListState> _keySummary = GlobalKey<_EventListState>();
 
 class _EventListState extends State<EventList> {
   // scalars
-  bool _isLoading = true;
   bool _isSecondaryLoading = false;
   DateTime _lastCallbackInvoked = DateTime.now();
   DateTime _startDate = DateTime(DateTime.now().year, DateTime.now().month, 1);
   late DateTime _endDate;
+  bool _hidePastEvents = true;
 
   // lists
   final List<EventRecord> _events = [];
@@ -36,10 +40,13 @@ class _EventListState extends State<EventList> {
   // controllers, listeners and focus nodes
 
   @override
-  initState() {
+  void initState() {
     super.initState();
 
-    _endDate = DateTime(_startDate.year, _startDate.month + 1, 0);
+    // set initial values of start and end date
+    _startDate = widget.startDate ?? _startDate;
+    _endDate =
+        widget.endDate ?? DateTime(_startDate.year, _startDate.month + 1, 0);
 
     FB().listenForChange(
         "${Const().dbrootSangeetSeva}/EventsByDate",
@@ -107,7 +114,7 @@ class _EventListState extends State<EventList> {
     _events.clear();
     _mainPerformers.clear();
 
-    // clear all controllers and focus nodes
+    // dispose all controllers
     for (var element in _listeners) {
       element.cancel();
     }
@@ -120,10 +127,6 @@ class _EventListState extends State<EventList> {
     if (_isSecondaryLoading) {
       return;
     }
-
-    setState(() {
-      _isLoading = true;
-    });
 
     // populate events list
     _events.clear();
@@ -186,9 +189,14 @@ class _EventListState extends State<EventList> {
       }
     }
 
-    setState(() {
-      _isLoading = false;
-    });
+    setState(() {});
+  }
+
+  void setDates(DateTime? startDate, DateTime? endDate) {
+    _startDate = startDate ?? _startDate;
+    _endDate = endDate ?? _endDate;
+
+    refresh();
   }
 
   Widget _createEventCard(index) {
@@ -251,90 +259,95 @@ class _EventListState extends State<EventList> {
     ));
   }
 
-  void _onMonthChange(DateTime mon) {
-    _startDate = DateTime(mon.year, mon.month, 1);
-    _endDate = DateTime(mon.year, mon.month + 1, 0);
-    refresh();
+  void _onAddNewEvent() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EventDetails(
+          title: "Event registration",
+          profile: widget.profile,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Scaffold(
-          appBar: AppBar(
-            title: Text(widget.title),
-          ),
-          body: RefreshIndicator(
-            onRefresh: refresh,
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Center(
-                  child: Column(
-                    children: [
-                      // leave some space at top
-                      SizedBox(height: 10),
-
-                      // month header
-                      DateHeaderMonth(onMonthChanged: _onMonthChange),
-
-                      // list of events
-                      Widgets().createTopLevelResponsiveContainer(context, [
-                        // your widgets here
-                        ...List.generate(_events.length, (index) {
-                          return GestureDetector(
-                            onTap: () async {
-                              PerformerProfile? profile = await SSUtils()
-                                  .getPerformerProfile(
-                                      _events[index].eventRequesterMobile);
-
-                              if (profile != null && mounted) {
-                                Navigator.push(context,
-                                    MaterialPageRoute(builder: (context) {
-                                  return EventDetails(
-                                    title: "Concert details",
-                                    eventStart: _events[index].eventStart,
-                                    eventEnd: _events[index].eventEnd,
-                                    profile: profile,
-                                    doubleBack: false,
-                                  );
-                                }));
-                              }
-                            },
-                            child: _createEventCard(index),
-                          );
-                        }),
-                      ]),
-
-                      // secondary loading
-                      if (_isSecondaryLoading)
-                        Center(child: CircularProgressIndicator()),
-
-                      // empty message
-                      if (_events.isEmpty)
-                        Center(
-                          child: Text("No events found"),
-                        ),
-
-                      // leave some space at bottom
-                      SizedBox(height: 100),
-                    ],
-                  ),
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: RefreshIndicator(
+        onRefresh: refresh,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Center(
+            child: Column(
+              children: [
+                // button to add event
+                TextButton(
+                  onPressed: _onAddNewEvent,
+                  child: Text("+ Add new event"),
                 ),
-              ),
+
+                // filters
+                CheckboxListTile(
+                  title: Text(
+                    "Hide past events",
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  value: _hidePastEvents,
+                  onChanged: (value) {
+                    setState(() {
+                      _hidePastEvents = value!;
+                    });
+                  },
+                  controlAffinity: ListTileControlAffinity.leading,
+                ),
+
+                // list of events
+                Widgets().createTopLevelResponsiveContainer(context, [
+                  // your widgets here
+                  ...List.generate(_events.length, (index) {
+                    return GestureDetector(
+                      onTap: () async {
+                        PerformerProfile? profile = await SSUtils()
+                            .getPerformerProfile(
+                                _events[index].eventRequesterMobile);
+
+                        if (profile != null) {
+                          Navigator.push(context,
+                              MaterialPageRoute(builder: (context) {
+                            return EventDetails(
+                              title: "Concert details",
+                              eventStart: _events[index].eventStart,
+                              eventEnd: _events[index].eventEnd,
+                              profile: profile,
+                              doubleBack: false,
+                            );
+                          }));
+                        }
+                      },
+                      child: _createEventCard(index),
+                    );
+                  }),
+                ]),
+
+                // secondary loading
+                if (_isSecondaryLoading)
+                  Center(child: CircularProgressIndicator()),
+
+                // empty message
+                if (_events.isEmpty)
+                  Center(
+                    child: Text("No events found"),
+                  ),
+
+                // leave some space at bottom
+                SizedBox(height: 100),
+              ],
             ),
           ),
         ),
-
-        // circular progress indicator
-        if (_isLoading)
-          LoadingOverlay(
-            image: widget.splashImage ??
-                "assets/images/Logo/KrishnaLilaPark_circle.png",
-          ),
-      ],
+      ),
     );
   }
 }

@@ -30,38 +30,42 @@ class Utils {
   }
 
   Future<void> checkForNewVersion(BuildContext context, String app) async {
-    final rc = FirebaseRemoteConfig.instance;
+    try {
+      final rc = FirebaseRemoteConfig.instance;
 
-    await rc.setConfigSettings(
-      RemoteConfigSettings(
-        fetchTimeout: const Duration(seconds: 10),
-        minimumFetchInterval: const Duration(
-          seconds: 0,
-        ), // keep for production: Duration(hours: 6)
-      ),
-    );
+      await rc.setConfigSettings(
+        RemoteConfigSettings(
+          fetchTimeout: const Duration(seconds: 10),
+          minimumFetchInterval: const Duration(
+            seconds: 0,
+          ), // keep for production: Duration(hours: 6)
+        ),
+      );
 
-    await rc.setDefaults({
-      "${app}_trigger_update": false,
-      "${app}_version": "0.0.0",
-      "${app}_version_suffix": 0,
-    });
-    await rc.fetchAndActivate();
+      await rc.setDefaults({
+        "${app}_trigger_update": false,
+        "${app}_version": "0.0.0",
+        "${app}_version_suffix": 0,
+      });
+      await rc.fetchAndActivate();
 
-    String triggerUpdate = rc.getString("${app}_trigger_update");
-    if (triggerUpdate == "true") {
-      final info = await PackageInfo.fromPlatform();
-      String newverName = rc.getString("${app}_version");
-      if (_isVersionGreater(newverName, info.version)) {
-        String msg = "New version available: $newverName";
-        if (kIsWeb) {
-          msg += "\n\nKindly press the browser refresh button to update";
-        } else {
-          msg += "\n\nPlease contact admin for new version";
+      String triggerUpdate = rc.getString("${app}_trigger_update");
+      if (triggerUpdate == "true") {
+        final info = await PackageInfo.fromPlatform();
+        String newverName = rc.getString("${app}_version");
+        if (_isVersionGreater(newverName, info.version)) {
+          String msg = "New version available: $newverName";
+          if (kIsWeb) {
+            msg += "\n\nKindly press the browser refresh button to update";
+          } else {
+            msg += "\n\nPlease contact admin for new version";
+          }
+
+          Widgets().showMessage(context, msg);
         }
-
-        Widgets().showMessage(context, msg);
       }
+    } catch (e) {
+      // do nothing
     }
   }
 
