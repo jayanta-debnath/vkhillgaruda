@@ -143,8 +143,14 @@ class EventListState extends State<EventList> {
       String dbpath =
           "${Const().dbrootSangeetSeva}/EventsByMobile/${widget.profile.mobile}";
 
-      Map<String, dynamic> json =
-          await FB().getJsonByDateRange(path: dbpath, startDate: _startDate);
+      Map<String, dynamic> json = {};
+
+      if (_hidePastEvents) {
+        json = await FB()
+            .getJsonByDateRange(path: dbpath, startDate: DateTime.now());
+      } else {
+        json = await FB().getJson(path: dbpath);
+      }
 
       // loop through dates
       for (Map json2Raw in json.values) {
@@ -293,10 +299,9 @@ class EventListState extends State<EventList> {
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 value: _hidePastEvents,
-                onChanged: (value) {
-                  setState(() {
-                    _hidePastEvents = value!;
-                  });
+                onChanged: (value) async {
+                  _hidePastEvents = value!;
+                  await refresh();
                 },
                 controlAffinity: ListTileControlAffinity.leading,
               ),

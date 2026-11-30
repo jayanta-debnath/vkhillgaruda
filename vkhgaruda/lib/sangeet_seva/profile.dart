@@ -283,10 +283,10 @@ class _ProfileState extends State<Profile> {
 
                       // list of events
                       EventList(
-                          key: _keyEventList,
-                          profile: widget.profile,
-                          eventLstType: "ByMobile",
-                          startDate: DateTime.now()),
+                        key: _keyEventList,
+                        profile: widget.profile,
+                        eventLstType: "ByMobile",
+                      ),
 
                       // leave some space at bottom
                       SizedBox(height: 100),
