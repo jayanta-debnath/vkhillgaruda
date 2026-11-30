@@ -316,7 +316,7 @@ class Utils {
     }
   }
 
-  Future<void> sendWhatsAppMessage(String phoneNumber, String message) async {
+  Future<void> sendWhatsAppOrMessage(String phoneNumber, String message) async {
     final url = Uri.parse(
       "https://wa.me/$phoneNumber?text=${Uri.encodeComponent(message)}",
     );
@@ -324,7 +324,16 @@ class Utils {
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     } else {
-      Toaster().error('Could not launch WhatsApp');
+      // If WhatsApp is not available, send a normal message
+      final normalMessageUrl = Uri.parse(
+        "sms:$phoneNumber?body=${Uri.encodeComponent(message)}",
+      );
+
+      if (await canLaunchUrl(normalMessageUrl)) {
+        await launchUrl(normalMessageUrl, mode: LaunchMode.externalApplication);
+      } else {
+        Toaster().error('Could not launch messaging app');
+      }
     }
   }
 

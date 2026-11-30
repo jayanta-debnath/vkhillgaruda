@@ -133,22 +133,6 @@ class _HomePageState extends State<HomePage> {
                         "Are you sure to log out?", "Log out", _logout);
                   },
                 ),
-
-              // support
-              IconButton(
-                icon: Icon(Icons.help),
-                onPressed: () {
-                  Navigator.push(
-                    // ignore: use_build_context_synchronously
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => Support(
-                        title: "Support",
-                      ),
-                    ),
-                  );
-                },
-              ),
             ]),
             body: RefreshIndicator(
               onRefresh: refresh,

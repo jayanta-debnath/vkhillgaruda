@@ -14,7 +14,6 @@ export 'common/time.dart';
 export 'widgets/widgets.dart';
 export 'widgets/auth.dart';
 export 'widgets/loading_overlay.dart';
-export 'widgets/support.dart';
 export 'widgets/date_header_date.dart';
 export 'widgets/date_header_month.dart';
 export 'widgets/date_header_year.dart';

@@ -4,6 +4,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:synchronized/synchronized.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:vkhgaruda/sangeet_seva/datatypes.dart';
 import 'package:vkhgaruda/sangeet_seva/profile_details.dart';
 import 'package:vkhpackages/vkhpackages.dart';
@@ -207,7 +208,14 @@ class _ProfileState extends State<Profile> {
                                     color: Theme.of(context).primaryColor,
                                   ))),
                                   child: IconButton(
-                                      onPressed: () {},
+                                      onPressed: () {
+                                        launchUrl(
+                                          Uri(
+                                              scheme: 'tel',
+                                              path: widget.profile.mobile),
+                                          mode: LaunchMode.externalApplication,
+                                        );
+                                      },
                                       icon: Icon(Icons.phone)),
                                 ),
                               ),
@@ -225,7 +233,10 @@ class _ProfileState extends State<Profile> {
                                     color: Theme.of(context).primaryColor,
                                   ))),
                                   child: IconButton(
-                                      onPressed: () {},
+                                      onPressed: () {
+                                        Utils().sendWhatsAppOrMessage(
+                                            widget.profile.mobile, "");
+                                      },
                                       icon: Icon(Icons.message)),
                                 ),
                               ),
