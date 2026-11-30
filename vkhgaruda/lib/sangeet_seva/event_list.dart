@@ -143,8 +143,8 @@ class _EventListState extends State<EventList> {
       String dbpath =
           "${Const().dbrootSangeetSeva}/EventsByMobile/${widget.profile.mobile}";
 
-      Map<String, dynamic> json =
-          await FB().getJson(path: dbpath, silent: true);
+      Map<String, dynamic> json = await FB().getJsonByDateRange(
+          path: dbpath, startDate: _startDate, endDate: _endDate);
 
       // loop through dates
       for (Map json2Raw in json.values) {
@@ -275,76 +275,73 @@ class _EventListState extends State<EventList> {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: RefreshIndicator(
-        onRefresh: refresh,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: Center(
-            child: Column(
-              children: [
-                // button to add event
-                TextButton(
-                  onPressed: _onAddNewEvent,
-                  child: Text("+ Add new event"),
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Center(
+          child: Column(
+            children: [
+              // button to add event
+              TextButton(
+                onPressed: _onAddNewEvent,
+                child: Text("+ Add new event"),
+              ),
+
+              // filters
+              CheckboxListTile(
+                title: Text(
+                  "Hide past events",
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                value: _hidePastEvents,
+                onChanged: (value) {
+                  setState(() {
+                    _hidePastEvents = value!;
+                  });
+                },
+                controlAffinity: ListTileControlAffinity.leading,
+              ),
+              Divider(),
+
+              // list of events
+              Widgets().createTopLevelResponsiveContainer(context, [
+                // your widgets here
+                ...List.generate(_events.length, (index) {
+                  return GestureDetector(
+                    onTap: () async {
+                      PerformerProfile? profile = await SSUtils()
+                          .getPerformerProfile(
+                              _events[index].eventRequesterMobile);
+
+                      if (profile != null) {
+                        Navigator.push(context,
+                            MaterialPageRoute(builder: (context) {
+                          return EventDetails(
+                            title: "Concert details",
+                            eventStart: _events[index].eventStart,
+                            eventEnd: _events[index].eventEnd,
+                            profile: profile,
+                            doubleBack: false,
+                          );
+                        }));
+                      }
+                    },
+                    child: _createEventCard(index),
+                  );
+                }),
+              ]),
+
+              // loading
+              if (_isLoading) Center(child: CircularProgressIndicator()),
+
+              // empty message
+              if (_events.isEmpty)
+                Center(
+                  child: Text("No events found"),
                 ),
 
-                // filters
-                CheckboxListTile(
-                  title: Text(
-                    "Hide past events",
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  value: _hidePastEvents,
-                  onChanged: (value) {
-                    setState(() {
-                      _hidePastEvents = value!;
-                    });
-                  },
-                  controlAffinity: ListTileControlAffinity.leading,
-                ),
-                Divider(),
-
-                // list of events
-                Widgets().createTopLevelResponsiveContainer(context, [
-                  // your widgets here
-                  ...List.generate(_events.length, (index) {
-                    return GestureDetector(
-                      onTap: () async {
-                        PerformerProfile? profile = await SSUtils()
-                            .getPerformerProfile(
-                                _events[index].eventRequesterMobile);
-
-                        if (profile != null) {
-                          Navigator.push(context,
-                              MaterialPageRoute(builder: (context) {
-                            return EventDetails(
-                              title: "Concert details",
-                              eventStart: _events[index].eventStart,
-                              eventEnd: _events[index].eventEnd,
-                              profile: profile,
-                              doubleBack: false,
-                            );
-                          }));
-                        }
-                      },
-                      child: _createEventCard(index),
-                    );
-                  }),
-                ]),
-
-                // loading
-                if (_isLoading) Center(child: CircularProgressIndicator()),
-
-                // empty message
-                if (_events.isEmpty)
-                  Center(
-                    child: Text("No events found"),
-                  ),
-
-                // leave some space at bottom
-                SizedBox(height: 100),
-              ],
-            ),
+              // leave some space at bottom
+              SizedBox(height: 100),
+            ],
           ),
         ),
       ),

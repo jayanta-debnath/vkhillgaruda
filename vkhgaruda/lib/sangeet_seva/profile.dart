@@ -281,9 +281,9 @@ class _ProfileState extends State<Profile> {
 
                       // list of events
                       EventList(
-                        profile: widget.profile,
-                        eventLstType: "ByMobile",
-                      ),
+                          profile: widget.profile,
+                          eventLstType: "ByMobile",
+                          startDate: DateTime.now()),
 
                       // leave some space at bottom
                       SizedBox(height: 100),
@@ -294,9 +294,6 @@ class _ProfileState extends State<Profile> {
             ),
           ),
         ),
-
-        // circular progress indicator
-        if (_isLoading) LoadingOverlay(image: widget.splashImage),
       ],
     );
   }
