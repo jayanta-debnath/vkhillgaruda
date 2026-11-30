@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:intl/intl.dart';
 import 'package:vkhgaruda/sangeet_seva/event_details.dart';
 import 'package:vkhgaruda/sangeet_seva/ssconst.dart';
@@ -13,8 +12,13 @@ class EventList extends StatefulWidget {
   final DateTime? startDate;
   final DateTime? endDate;
   final PerformerProfile profile;
+  final String eventLstType; // values: ByDate, ByMobile
   const EventList(
-      {super.key, this.startDate, this.endDate, required this.profile});
+      {super.key,
+      this.startDate,
+      this.endDate,
+      required this.profile,
+      required this.eventLstType});
 
   @override
   State<EventList> createState() => _EventListState();
@@ -26,7 +30,7 @@ class EventList extends StatefulWidget {
 
 class _EventListState extends State<EventList> {
   // scalars
-  bool _isSecondaryLoading = false;
+  bool _isLoading = false;
   DateTime _lastCallbackInvoked = DateTime.now();
   DateTime _startDate = DateTime(DateTime.now().year, DateTime.now().month, 1);
   late DateTime _endDate;
@@ -124,72 +128,96 @@ class _EventListState extends State<EventList> {
 
   Future<void> refresh() async {
     // prevent multiple refresh
-    if (_isSecondaryLoading) {
+    if (_isLoading) {
       return;
     }
+
+    setState(() {
+      _isLoading = true;
+    });
 
     // populate events list
     _events.clear();
     _mainPerformers.clear();
-    String dbpath = "${Const().dbrootSangeetSeva}/EventsByDate";
-    Map<String, dynamic> kvs = await FB().getValuesByDateRange(
-        path: dbpath, startDate: _startDate, endDate: _endDate);
-    int count = 0;
-    int totalEvents = 0;
-    if (kvs.isNotEmpty) {
-      setState(() {
-        _isSecondaryLoading = true;
-      });
+    if (widget.eventLstType == "ByMobile") {
+      String dbpath =
+          "${Const().dbrootSangeetSeva}/EventsByMobile/${widget.profile.mobile}";
 
-      for (var kv in kvs.entries) {
-        List eventLinksRaw = kv.value;
-        totalEvents += eventLinksRaw.length;
+      Map<String, dynamic> json =
+          await FB().getJson(path: dbpath, silent: true);
 
-        for (var eventLinkRaw in eventLinksRaw) {
-          FB().getValue(path: eventLinkRaw['path']).then(
-            (eventRaw) {
-              if (eventRaw != null) {
-                EventRecord event = Utils()
-                    .convertRawToDatatype(eventRaw, EventRecord.fromJson);
-                setState(() {
-                  _events.add(event);
-                  // sort events by date
-                  _events.sort((a, b) {
-                    if (a.date.isBefore(b.date)) {
-                      return -1;
-                    } else if (a.date.isAfter(b.date)) {
-                      return 1;
-                    } else {
-                      return 0;
-                    }
+      // loop through dates
+      for (Map json2Raw in json.values) {
+        Map<String, dynamic> json2 = Map<String, dynamic>.from(json2Raw);
+
+        // loop through time
+        for (var json3Raw in json2.values) {
+          Map<String, dynamic> json3 = Map<String, dynamic>.from(json3Raw);
+          _events.add(EventRecord.fromJson(json3));
+        }
+
+        // sort the events
+        _events.sort((a, b) {
+          if (a.date.isBefore(b.date)) {
+            return -1;
+          } else if (a.date.isAfter(b.date)) {
+            return 1;
+          } else {
+            return 0;
+          }
+        });
+      }
+    } else if (widget.eventLstType == "ByDate") {
+      String dbpath = "${Const().dbrootSangeetSeva}/EventsByDate";
+      Map<String, dynamic> kvs = await FB().getValuesByDateRange(
+          path: dbpath, startDate: _startDate, endDate: _endDate);
+
+      if (kvs.isNotEmpty) {
+        for (var kv in kvs.entries) {
+          List eventLinksRaw = kv.value;
+
+          for (var eventLinkRaw in eventLinksRaw) {
+            FB().getValue(path: eventLinkRaw['path']).then(
+              (eventRaw) {
+                if (eventRaw != null) {
+                  EventRecord event = Utils()
+                      .convertRawToDatatype(eventRaw, EventRecord.fromJson);
+                  setState(() {
+                    _events.add(event);
+                    // sort events by date
+                    _events.sort((a, b) {
+                      if (a.date.isBefore(b.date)) {
+                        return -1;
+                      } else if (a.date.isAfter(b.date)) {
+                        return 1;
+                      } else {
+                        return 0;
+                      }
+                    });
                   });
-                });
 
-                SSUtils().getPerformerProfile(event.eventRequesterMobile).then(
-                  (mainPerformer) {
-                    if (mainPerformer != null) {
-                      setState(() {
-                        _mainPerformers[mainPerformer.mobile] = mainPerformer;
-                      });
-                    }
-                  },
-                );
-              }
-
-              // check if all the events are fetched
-              count++;
-              if (count >= totalEvents) {
-                setState(() {
-                  _isSecondaryLoading = false;
-                });
-              }
-            },
-          );
+                  SSUtils()
+                      .getPerformerProfile(event.eventRequesterMobile)
+                      .then(
+                    (mainPerformer) {
+                      if (mainPerformer != null) {
+                        setState(() {
+                          _mainPerformers[mainPerformer.mobile] = mainPerformer;
+                        });
+                      }
+                    },
+                  );
+                }
+              },
+            );
+          }
         }
       }
     }
 
-    setState(() {});
+    setState(() {
+      _isLoading = false;
+    });
   }
 
   void setDates(DateTime? startDate, DateTime? endDate) {
@@ -304,9 +332,8 @@ class _EventListState extends State<EventList> {
                   }),
                 ]),
 
-                // secondary loading
-                if (_isSecondaryLoading)
-                  Center(child: CircularProgressIndicator()),
+                // loading
+                if (_isLoading) Center(child: CircularProgressIndicator()),
 
                 // empty message
                 if (_events.isEmpty)

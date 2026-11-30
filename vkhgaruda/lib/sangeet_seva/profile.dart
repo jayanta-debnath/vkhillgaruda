@@ -280,7 +280,10 @@ class _ProfileState extends State<Profile> {
                       Divider(),
 
                       // list of events
-                      EventList(profile: widget.profile),
+                      EventList(
+                        profile: widget.profile,
+                        eventLstType: "ByMobile",
+                      ),
 
                       // leave some space at bottom
                       SizedBox(height: 100),
