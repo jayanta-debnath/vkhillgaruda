@@ -983,7 +983,7 @@ class _EventDetailsState extends State<EventDetails> {
                                     MaterialPageRoute(
                                         builder: (context) => Profile(
                                               title: _mainPerformer?.name ??
-                                                  "Profile",
+                                                  " Performer Profile",
                                               profile: _mainPerformer!,
                                             )));
                               }

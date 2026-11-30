@@ -78,7 +78,7 @@ class _ProfileListState extends State<ProfileList> {
             context,
             MaterialPageRoute(
                 builder: (context) => Profile(
-                      title: _performers[index].name,
+                      title: "Performer profile",
                       profile: _performers[index],
                     )));
       },

@@ -221,9 +221,11 @@ class EventListState extends State<EventList> {
       }
     }
 
-    setState(() {
-      _isLoading = false;
-    });
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+      });
+    }
   }
 
   void setDates(DateTime? startDate, DateTime? endDate) {

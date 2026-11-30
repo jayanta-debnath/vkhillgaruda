@@ -119,6 +119,73 @@ class _ProfileState extends State<Profile> {
     );
   }
 
+  Widget _createProfileHeader(BuildContext context) {
+    return Widgets().createTopLevelCard(
+      context: context,
+      child: Column(
+        children: [
+          ListTileCompact(
+            leading: (widget.profile.profilePicUrl == null ||
+                    widget.profile.profilePicUrl!.isEmpty)
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(right: 4.0),
+                    child: CircleAvatar(
+                      radius: 30,
+                      backgroundImage:
+                          NetworkImage(widget.profile.profilePicUrl!),
+                      backgroundColor: Colors.grey[300],
+                    ),
+                  ),
+            title: Text(widget.profile.name),
+            subtitle:
+                Text("ID: ${widget.profile.id.toString().padLeft(4, '0')}"),
+            infotext: Widgets().createResponsiveRow(
+                context,
+                List.generate(widget.profile.exps.length, (i) {
+                  bool putSeparator = (i < widget.profile.exps.length - 1);
+                  return Text(
+                      "${widget.profile.exps[i].subcategory}: ${widget.profile.exps[i].yrs} yrs${putSeparator ? ',' : ''}");
+                })),
+            trailing: Row(
+              children: [
+                IconButton(
+                  icon: Icon(Icons.phone),
+                  onPressed: () {
+                    launchUrl(
+                      Uri(scheme: 'tel', path: widget.profile.mobile),
+                      mode: LaunchMode.externalApplication,
+                    );
+                  },
+                ),
+                IconButton(
+                  icon: Icon(Icons.message),
+                  onPressed: () {
+                    Utils().sendWhatsAppOrMessage(widget.profile.mobile, "");
+                  },
+                ),
+              ],
+            ),
+          ),
+
+          // view details
+          TextButton(
+            child: Text("View full details"),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ProfileDetails(
+                  title: widget.profile.name,
+                  oldUserDetails: widget.profile,
+                ),
+              ),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
   void _deleteData(Map data) {
     setState(() {});
   }
@@ -157,118 +224,8 @@ class _ProfileState extends State<Profile> {
                       // leave some space at top
                       SizedBox(height: 10),
 
-                      // profile image
-                      Align(
-                        alignment: Alignment.center,
-                        child: Container(
-                          width: 200,
-                          height: 200,
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                                color: Theme.of(context).primaryColor),
-                          ),
-                          child: (widget.profile.profilePicUrl == null ||
-                                  widget.profile.profilePicUrl!.isEmpty)
-                              ? Center(child: Text("Profile image not set"))
-                              : ClipRRect(
-                                  child: GestureDetector(
-                                    child: Image.network(
-                                      widget.profile.profilePicUrl!,
-                                      fit: BoxFit.cover,
-                                      width: 200,
-                                      height: 200,
-                                    ),
-                                  ),
-                                ),
-                        ),
-                      ),
-
-                      // buttons below profile image
-                      Container(
-                        width: 200,
-                        height: 50,
-                        decoration: BoxDecoration(
-                            border: Border(
-                                bottom: BorderSide(
-                                  color: Theme.of(context).primaryColor,
-                                ),
-                                left: BorderSide(
-                                  color: Theme.of(context).primaryColor,
-                                ),
-                                right: BorderSide(
-                                  color: Theme.of(context).primaryColor,
-                                ))),
-                        child: Row(
-                          children: [
-                            // call button
-                            Expanded(
-                              flex: 1,
-                              child: SizedBox(
-                                height: 50,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                      border: Border(
-                                          right: BorderSide(
-                                    color: Theme.of(context).primaryColor,
-                                  ))),
-                                  child: IconButton(
-                                      onPressed: () {
-                                        launchUrl(
-                                          Uri(
-                                              scheme: 'tel',
-                                              path: widget.profile.mobile),
-                                          mode: LaunchMode.externalApplication,
-                                        );
-                                      },
-                                      icon: Icon(Icons.phone)),
-                                ),
-                              ),
-                            ),
-
-                            // message button
-                            Expanded(
-                              flex: 1,
-                              child: SizedBox(
-                                height: 50,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                      border: Border(
-                                          right: BorderSide(
-                                    color: Theme.of(context).primaryColor,
-                                  ))),
-                                  child: IconButton(
-                                      onPressed: () {
-                                        Utils().sendWhatsAppOrMessage(
-                                            widget.profile.mobile, "");
-                                      },
-                                      icon: Icon(Icons.message)),
-                                ),
-                              ),
-                            ),
-
-                            // info button
-                            Expanded(
-                              flex: 1,
-                              child: SizedBox(
-                                height: 50,
-                                child: IconButton(
-                                    onPressed: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => ProfileDetails(
-                                            title: widget.profile.name,
-                                            oldUserDetails: widget.profile,
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                    icon: Icon(Icons.info)),
-                              ),
-                            )
-                          ],
-                        ),
-                      ),
+                      // profile header
+                      _createProfileHeader(context),
 
                       // banner for list of events
                       SizedBox(
