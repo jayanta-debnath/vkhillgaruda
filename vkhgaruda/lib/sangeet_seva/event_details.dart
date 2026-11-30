@@ -977,14 +977,16 @@ class _EventDetailsState extends State<EventDetails> {
                               Text(_mainPerformer!.credentials),
                             ]),
                             onTap: () {
-                              Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) => Profile(
-                                            title: _mainPerformer?.name ??
-                                                "Profile",
-                                            profile: _mainPerformer,
-                                          )));
+                              if (_mainPerformer != null) {
+                                Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (context) => Profile(
+                                              title: _mainPerformer?.name ??
+                                                  "Profile",
+                                              profile: _mainPerformer!,
+                                            )));
+                              }
                             }),
                       ),
 

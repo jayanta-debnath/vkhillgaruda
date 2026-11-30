@@ -5,15 +5,19 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:vkhgaruda/sangeet_seva/datatypes.dart';
+import 'package:vkhgaruda/sangeet_seva/profile_details.dart';
 import 'package:vkhpackages/vkhpackages.dart';
 
 class Profile extends StatefulWidget {
   final String title;
   final String? splashImage;
-  final PerformerProfile? profile;
+  final PerformerProfile profile;
 
   const Profile(
-      {super.key, required this.title, this.splashImage, this.profile});
+      {super.key,
+      required this.title,
+      this.splashImage,
+      required this.profile});
 
   @override
   // ignore: library_private_types_in_public_api
@@ -148,15 +152,106 @@ class _ProfileState extends State<Profile> {
                       // leave some space at top
                       SizedBox(height: 10),
 
-                      // your widgets here
+                      // profile image
+                      Align(
+                        alignment: Alignment.center,
+                        child: Container(
+                          width: 200,
+                          height: 200,
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                                color: Theme.of(context).primaryColor),
+                          ),
+                          child: (widget.profile.profilePicUrl == null ||
+                                  widget.profile.profilePicUrl!.isEmpty)
+                              ? Center(child: Text("Profile image not set"))
+                              : ClipRRect(
+                                  child: GestureDetector(
+                                    child: Image.network(
+                                      widget.profile.profilePicUrl!,
+                                      fit: BoxFit.cover,
+                                      width: 200,
+                                      height: 200,
+                                    ),
+                                  ),
+                                ),
+                        ),
+                      ),
+
+                      // buttons below profile image
                       Container(
                         width: 200,
-                        height: 200,
+                        height: 50,
                         decoration: BoxDecoration(
-                          border: Border.all(),
-                        ),
-                        child: const Center(
-                          child: Text('Hello Box'),
+                            border: Border(
+                                bottom: BorderSide(
+                                  color: Theme.of(context).primaryColor,
+                                ),
+                                left: BorderSide(
+                                  color: Theme.of(context).primaryColor,
+                                ),
+                                right: BorderSide(
+                                  color: Theme.of(context).primaryColor,
+                                ))),
+                        child: Row(
+                          children: [
+                            // call button
+                            Expanded(
+                              flex: 1,
+                              child: SizedBox(
+                                height: 50,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                      border: Border(
+                                          right: BorderSide(
+                                    color: Theme.of(context).primaryColor,
+                                  ))),
+                                  child: IconButton(
+                                      onPressed: () {},
+                                      icon: Icon(Icons.phone)),
+                                ),
+                              ),
+                            ),
+
+                            // message button
+                            Expanded(
+                              flex: 1,
+                              child: SizedBox(
+                                height: 50,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                      border: Border(
+                                          right: BorderSide(
+                                    color: Theme.of(context).primaryColor,
+                                  ))),
+                                  child: IconButton(
+                                      onPressed: () {},
+                                      icon: Icon(Icons.message)),
+                                ),
+                              ),
+                            ),
+
+                            // info button
+                            Expanded(
+                              flex: 1,
+                              child: SizedBox(
+                                height: 50,
+                                child: IconButton(
+                                    onPressed: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => ProfileDetails(
+                                            title: widget.profile.name,
+                                            oldUserDetails: widget.profile,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    icon: Icon(Icons.info)),
+                              ),
+                            )
+                          ],
                         ),
                       ),
 
