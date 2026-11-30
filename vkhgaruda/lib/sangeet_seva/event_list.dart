@@ -200,63 +200,35 @@ class _EventListState extends State<EventList> {
   }
 
   Widget _createEventCard(index) {
-    String title = DateFormat("dd MMM, yyyy").format(_events[index].date);
-    title +=
-        " (${Time().convertDateTimeTo12hrFormat(_events[index].eventStart)} - ${Time().convertDateTimeTo12hrFormat(_events[index].eventEnd)})";
-    String mobile = _events[index].eventRequesterMobile;
-    if (_mainPerformers[mobile] == null) {
-      return const SizedBox();
-    }
-    String performer = _mainPerformers[mobile]!.name;
-    String profilePicUrl = _mainPerformers[mobile]!.profilePicUrl ?? "";
+    // set color to grey out past events
+    Color color = _events[index].eventEnd.isBefore(DateTime.now())
+        ? Colors.grey
+        : Colors.black;
 
-    // set the text color to gray if event is in the past
-    Color textColor = Colors.black;
-    if (_events[index].eventEnd.isBefore(DateTime.now())) {
-      textColor = Colors.grey;
-    }
-
-    return Card(
-        child: ListTile(
-      title: Text(
-        title,
-        style: Theme.of(context)
-            .textTheme
-            .headlineSmall!
-            .copyWith(color: textColor),
-      ),
-      leading: Padding(
-        padding: const EdgeInsets.only(left: 4.0),
-        child: CircleAvatar(
-            backgroundImage:
-                (profilePicUrl.isEmpty ? null : NetworkImage(profilePicUrl))),
-      ),
-      subtitle: Row(
-        children: [
-          Icon(Icons.person, size: 16, color: textColor),
-          Text(
-            performer,
+    return Widgets().createTopLevelCard(
+      context: context,
+      child: ListTileCompact(
+        title: Text(DateFormat("EEE, dd MMM yyyy").format(_events[index].date),
             style: Theme.of(context)
                 .textTheme
-                .bodyMedium!
-                .copyWith(color: textColor),
-          ),
-          SizedBox(width: 10),
-          Icon(Icons.phone, size: 16, color: textColor),
-          Text(
-            mobile,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium!
-                .copyWith(color: textColor),
-          ),
-        ],
+                .headlineSmall!
+                .copyWith(color: color)),
+        subtitle: Text(
+            "${DateFormat("HH:mm").format(_events[index].eventStart)} to ${DateFormat("HH:mm").format(_events[index].eventEnd)}",
+            style:
+                Theme.of(context).textTheme.bodyMedium!.copyWith(color: color)),
+        trailing: SSConst().statusIcon[_events[index].status],
+        onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) => EventDetails(
+                    title: "Concert Details",
+                    eventStart: _events[index].eventStart,
+                    eventEnd: _events[index].eventEnd,
+                    doubleBack: false,
+                    profile: widget.profile))),
       ),
-      trailing: Padding(
-        padding: const EdgeInsets.only(right: 4.0),
-        child: SSConst().statusIcon[_events[index].status],
-      ),
-    ));
+    );
   }
 
   void _onAddNewEvent() {
@@ -302,6 +274,7 @@ class _EventListState extends State<EventList> {
                   },
                   controlAffinity: ListTileControlAffinity.leading,
                 ),
+                Divider(),
 
                 // list of events
                 Widgets().createTopLevelResponsiveContainer(context, [
