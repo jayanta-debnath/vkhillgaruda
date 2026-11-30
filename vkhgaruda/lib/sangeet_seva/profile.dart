@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vkhgaruda/sangeet_seva/datatypes.dart';
+import 'package:vkhgaruda/sangeet_seva/event_details.dart';
 import 'package:vkhgaruda/sangeet_seva/event_list.dart';
 import 'package:vkhgaruda/sangeet_seva/profile_details.dart';
 import 'package:vkhpackages/vkhpackages.dart';
@@ -221,6 +222,18 @@ class _ProfileState extends State<Profile> {
     setState(() {});
   }
 
+  void _onAddNewEvent() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EventDetails(
+          title: "Event registration",
+          profile: widget.profile,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -241,6 +254,10 @@ class _ProfileState extends State<Profile> {
             //   },
             // ),
           ],
+
+          // floating action button
+          floatingActionButton: FloatingActionButton(
+              onPressed: _onAddNewEvent, child: Icon(Icons.add)),
 
           // body
           body: RefreshIndicator(

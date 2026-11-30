@@ -236,24 +236,54 @@ class EventListState extends State<EventList> {
   }
 
   Widget _createEventCard(index) {
-    // set color to grey out past events
-    Color color = _events[index].eventEnd.isBefore(DateTime.now())
-        ? Colors.grey
-        : Colors.black;
+    EventRecord event = _events[index];
+
+    Icon icon = SSConst().statusIcon[_events[index].status]!;
+
+    // set concert type
+    // "vocal and instruments", "vocal only", "instruments only"
+    String concertType;
+    bool hasVocal = false;
+    bool hasInstruments = false;
+    event.performers.forEach((PerformerProfileMini performer) {
+      if (performer.specialization == "Vocalist") {
+        hasVocal = true;
+      } else {
+        hasInstruments = true;
+      }
+    });
+    if (hasVocal && hasInstruments) {
+      concertType = "vocal and instruments";
+    } else if (hasVocal) {
+      concertType = "vocal only";
+    } else if (hasInstruments) {
+      concertType = "instruments only";
+    } else {
+      concertType = "unknown";
+    }
 
     return Widgets().createTopLevelCard(
       context: context,
       child: ListTileCompact(
-        title: Text(DateFormat("EEE, dd MMM yyyy").format(_events[index].date),
-            style: Theme.of(context)
-                .textTheme
-                .headlineSmall!
-                .copyWith(color: color)),
+        title: Text("Concert with $concertType"),
         subtitle: Text(
-            "${DateFormat("HH:mm").format(_events[index].eventStart)} to ${DateFormat("HH:mm").format(_events[index].eventEnd)}",
-            style:
-                Theme.of(context).textTheme.bodyMedium!.copyWith(color: color)),
-        trailing: SSConst().statusIcon[_events[index].status],
+          DateFormat("EEE, dd MMM yyyy").format(_events[index].date),
+        ),
+        infotext: Text(
+          "${DateFormat("HH:mm").format(_events[index].eventStart)} to ${DateFormat("HH:mm").format(_events[index].eventEnd)}",
+        ),
+        trailing: Column(
+          children: [
+            icon,
+            Text(
+              _events[index].status,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall!
+                  .copyWith(color: icon.color),
+            )
+          ],
+        ),
         onTap: () => Navigator.push(
             context,
             MaterialPageRoute(
@@ -267,18 +297,6 @@ class EventListState extends State<EventList> {
     );
   }
 
-  void _onAddNewEvent() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => EventDetails(
-          title: "Event registration",
-          profile: widget.profile,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -288,26 +306,22 @@ class EventListState extends State<EventList> {
         child: Center(
           child: Column(
             children: [
-              // button to add event
-              SlimButton(
-                onTap: _onAddNewEvent,
-                icon: Icons.add,
-                text: "Add new event",
-              ),
-
               // filters
-              CheckboxListTile(
-                title: Text(
-                  "Hide past events",
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                value: _hidePastEvents,
-                onChanged: (value) async {
-                  _hidePastEvents = value!;
-                  await refresh();
-                },
-                controlAffinity: ListTileControlAffinity.leading,
+              SizedBox(
+                height: 8,
               ),
+              RadioRow(
+                  items: ["Upcoming events", "All events"],
+                  onChanged: (value) {
+                    if (value == "All events") {
+                      _hidePastEvents = false;
+                      refresh();
+                    } else if (value == "Upcoming events") {
+                      _hidePastEvents = true;
+                      refresh();
+                    }
+                  }),
+
               Divider(),
 
               // list of events
