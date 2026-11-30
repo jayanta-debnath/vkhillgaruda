@@ -24,11 +24,11 @@ class SlimButton extends StatelessWidget {
           border: Border.all(color: Theme.of(context).primaryColor),
           borderRadius: BorderRadius.circular(10),
         ),
-        padding: const EdgeInsets.only(right: 8),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) Icon(icon!, color: Colors.white),
+            if (icon == null) SizedBox(width: 8),
             Text(
               text,
               style: TextStyle(
@@ -36,6 +36,7 @@ class SlimButton extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
+            SizedBox(width: 8),
           ],
         ),
       ),

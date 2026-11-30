@@ -289,9 +289,10 @@ class EventListState extends State<EventList> {
           child: Column(
             children: [
               // button to add event
-              TextButton(
-                onPressed: _onAddNewEvent,
-                child: Text("+ Add new event"),
+              SlimButton(
+                onTap: _onAddNewEvent,
+                icon: Icons.add,
+                text: "Add new event",
               ),
 
               // filters

@@ -114,7 +114,7 @@ class _EventDetailsState extends State<EventDetails> {
         _mainPerformer = PerformerProfile.fromJson(userdetailsJson);
       }
 
-      setState(() {});
+      if (mounted) setState(() {});
     });
 
     // read the event details

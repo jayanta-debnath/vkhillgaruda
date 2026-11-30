@@ -149,20 +149,51 @@ class _ProfileState extends State<Profile> {
                 })),
             trailing: Row(
               children: [
-                IconButton(
-                  icon: Icon(Icons.phone),
-                  onPressed: () {
-                    launchUrl(
-                      Uri(scheme: 'tel', path: widget.profile.mobile),
-                      mode: LaunchMode.externalApplication,
-                    );
-                  },
+                // call button
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: InkWell(
+                    onTap: () {
+                      launchUrl(
+                        Uri(scheme: 'tel', path: widget.profile.mobile),
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
+                    child: Column(
+                      children: [
+                        Icon(Icons.phone),
+                        Text(
+                          "Call",
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall!
+                              .copyWith(color: Theme.of(context).primaryColor),
+                        )
+                      ],
+                    ),
+                  ),
                 ),
-                IconButton(
-                  icon: Icon(Icons.message),
-                  onPressed: () {
-                    Utils().sendWhatsAppOrMessage(widget.profile.mobile, "");
-                  },
+
+                // message button
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: InkWell(
+                    onTap: () {
+                      Utils().sendWhatsAppOrMessage(widget.profile.mobile, "");
+                    },
+                    child: Column(
+                      children: [
+                        Icon(Icons.message),
+                        Text(
+                          "Message",
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall!
+                              .copyWith(color: Theme.of(context).primaryColor),
+                        )
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
