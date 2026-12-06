@@ -425,7 +425,7 @@ class FB {
     }
   }
 
-  Future<Map<String, dynamic>> getJsonForFirstDateInRange({
+  Future<dynamic> getDataForFirstDateInRange({
     required String path,
     required DateTime startDate,
     required DateTime endDate,
@@ -446,18 +446,45 @@ class FB {
       if (!silent) {
         Toaster().error("No data found in the specified date range");
       }
-      return {};
+      return null; // Return null instead of empty map for consistency
     }
 
-    // snapshot.value may be a map with a single entry
-    final map = Map<String, dynamic>.from(snapshot.value as Map);
-    final firstKey = map.keys.first;
-    return map[firstKey] != null
-        ? Map<String, dynamic>.from(map[firstKey])
-        : {};
+    try {
+      // Check if snapshot.value is actually a Map
+      if (snapshot.value == null || snapshot.value is! Map) {
+        return null;
+      }
+
+      final map = Map<String, dynamic>.from(snapshot.value as Map);
+
+      // Safely get first key
+      if (map.isEmpty) {
+        return null;
+      }
+
+      final firstKey = map.keys.first;
+      if (map[firstKey] == null) {
+        return null;
+      } else {
+        final data = map[firstKey];
+
+        if (data is Map<String, dynamic>) {
+          return Map<String, dynamic>.from(data);
+        } else if (data is List<dynamic>) {
+          return List<dynamic>.from(data);
+        } else {
+          return data;
+        }
+      }
+    } catch (e) {
+      if (!silent) {
+        Toaster().error("Error processing data: $e");
+      }
+      return null;
+    }
   }
 
-  Future<Map<String, dynamic>> getJsonForLastDateInRange({
+  Future<dynamic> getDataForLastDateInRange({
     required String path,
     required DateTime startDate,
     required DateTime endDate,
@@ -478,13 +505,42 @@ class FB {
       if (!silent) {
         Toaster().error("No data found in the specified date range");
       }
-      return {};
+      return null; // Return null instead of empty map for consistency
     }
 
-    // snapshot.value may be a map with a single entry
-    final map = Map<String, dynamic>.from(snapshot.value as Map);
-    final lastKey = map.keys.first;
-    return map[lastKey] != null ? Map<String, dynamic>.from(map[lastKey]) : {};
+    try {
+      // Check if snapshot.value is actually a Map
+      if (snapshot.value == null || snapshot.value is! Map) {
+        return null;
+      }
+
+      final map = Map<String, dynamic>.from(snapshot.value as Map);
+
+      // Safely get last key (since we're using limitToLast)
+      if (map.isEmpty) {
+        return null;
+      }
+
+      final lastKey = map.keys.last; // Use .last instead of .first
+      if (map[lastKey] == null) {
+        return null;
+      } else {
+        final data = map[lastKey];
+
+        if (data is Map<String, dynamic>) {
+          return Map<String, dynamic>.from(data);
+        } else if (data is List<dynamic>) {
+          return List<dynamic>.from(data);
+        } else {
+          return data;
+        }
+      }
+    } catch (e) {
+      if (!silent) {
+        Toaster().error("Error processing data: $e");
+      }
+      return null;
+    }
   }
 
   Future<List<dynamic>> getList({required String path}) async {

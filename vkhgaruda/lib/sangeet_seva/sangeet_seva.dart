@@ -5,7 +5,7 @@ import 'package:synchronized/synchronized.dart';
 import 'package:vkhgaruda/sangeet_seva/event_list_page.dart';
 import 'package:vkhgaruda/sangeet_seva/profile_details.dart';
 import 'package:vkhgaruda/sangeet_seva/profile_list.dart';
-import 'package:vkhgaruda/sangeet_seva/sswelcome.dart';
+import 'package:vkhgaruda/sangeet_seva/welcome/sswelcome.dart';
 import 'package:vkhpackages/vkhpackages.dart';
 
 class SangeetSeva extends StatefulWidget {
@@ -21,6 +21,7 @@ class SangeetSeva extends StatefulWidget {
 
 class _SangeetSevaState extends State<SangeetSeva> {
   // global keys
+  final GlobalKey<SSWelcomeState> _welcomeKey = GlobalKey<SSWelcomeState>();
 
   // scalars
   final Lock _lock = Lock();
@@ -87,6 +88,8 @@ class _SangeetSevaState extends State<SangeetSeva> {
     setState(() {
       _isLoading = false;
     });
+
+    _welcomeKey.currentState?.refresh();
   }
 
   @override
@@ -115,7 +118,8 @@ class _SangeetSevaState extends State<SangeetSeva> {
 
                         // welcome banner
                         Widgets().createTopLevelCard(
-                            context: context, child: SSWelcome()),
+                            context: context,
+                            child: SSWelcome(key: _welcomeKey)),
 
                         Widgets().createTopLevelCard(
                             context: context,

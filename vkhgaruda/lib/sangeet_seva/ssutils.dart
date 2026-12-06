@@ -1,3 +1,4 @@
+import 'package:vkhgaruda/sangeet_seva/event_details.dart';
 import 'package:vkhpackages/vkhpackages.dart';
 import 'package:vkhgaruda/sangeet_seva/datatypes.dart';
 
@@ -10,6 +11,18 @@ class SSUtils {
 
   SSUtils._internal() {
     // init
+  }
+
+  Future<Map<String, dynamic>?> getEventDetails(String path) async {
+    var eventDetailsRaw = await FB().getValue(
+      path: path,
+    );
+
+    if (eventDetailsRaw == null || eventDetailsRaw.isEmpty) {
+      return null;
+    } else {
+      return Map<String, dynamic>.from(eventDetailsRaw as Map);
+    }
   }
 
   Future<PerformerProfile?> getPerformerProfile(String mobile) async {

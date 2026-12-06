@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:synchronized/synchronized.dart';
-import 'package:vkhgaruda/sangeet_seva/datatypes.dart';
-import 'package:vkhgaruda/sangeet_seva/pill_artists_events.dart';
+import 'package:vkhgaruda/sangeet_seva/welcome/next_event.dart';
+import 'package:vkhgaruda/sangeet_seva/welcome/pill_artists_events.dart';
 import 'package:vkhpackages/vkhpackages.dart';
 
 class SSWelcome extends StatefulWidget {
@@ -20,7 +20,10 @@ class SSWelcome extends StatefulWidget {
 class SSWelcomeState extends State<SSWelcome> {
   final Lock _lock = Lock();
   String _username = "";
-  EventRecord? _nextEvent;
+
+  final GlobalKey<PillArtistsEventsState> _keyPillArtistsEvents =
+      GlobalKey<PillArtistsEventsState>();
+  final GlobalKey<NextEventState> _keyNextEvent = GlobalKey<NextEventState>();
 
   @override
   void initState() {
@@ -46,16 +49,14 @@ class SSWelcomeState extends State<SSWelcome> {
 
     await _lock.synchronized(() async {
       // perform sync work here
-      _nextEvent = null;
 
       setState(() {
         _username = Utils().getUsername();
       });
     });
-  }
 
-  Widget _createTileNextEvent(BuildContext context) {
-    return Container();
+    _keyPillArtistsEvents.currentState?.refresh();
+    _keyNextEvent.currentState?.refresh();
   }
 
   @override
@@ -110,14 +111,14 @@ class SSWelcomeState extends State<SSWelcome> {
           SizedBox(
             height: 8,
           ),
-          PillArtistsEvents(),
+          PillArtistsEvents(key: _keyPillArtistsEvents),
 
           // next event
           SizedBox(
             height: 8,
           ),
           // if (_nextEvent != null)
-          _createTileNextEvent(context),
+          NextEvent(key: _keyNextEvent),
         ],
       ),
     );

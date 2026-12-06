@@ -8,19 +8,18 @@ class PillArtistsEvents extends StatefulWidget {
   const PillArtistsEvents({super.key});
 
   @override
-  State<PillArtistsEvents> createState() => _PillArtistsEventsState();
+  State<PillArtistsEvents> createState() => PillArtistsEventsState();
 }
 
 // hint: put the global key as a member of the calling class
 // instantiate this class with a global key
-// final GlobalKey<_PillArtistsEventsState> _keySummary = GlobalKey<_PillArtistsEventsState>();
+// final GlobalKey<PillArtistsEventsState> _keyPillArtstsEvents = GlobalKey<PillArtistsEventsState>();
 
 // make the class private if no GlobalKey is used
-class _PillArtistsEventsState extends State<PillArtistsEvents> {
+class PillArtistsEventsState extends State<PillArtistsEvents> {
   // scalars
   int? _numArtists;
   int? _numEvents;
-  bool _isLoading = true;
 
   // controllers, listeners and focus nodes
   List<StreamSubscription<DatabaseEvent>> _listeners = [];
@@ -51,10 +50,6 @@ class _PillArtistsEventsState extends State<PillArtistsEvents> {
   }
 
   Future<void> refresh() async {
-    setState(() {
-      _isLoading = true;
-    });
-
     String artpath = "${Const().dbrootSangeetSeva}/Misc/CntArtists";
     FB().getValue(path: artpath).then((value) {
       if (value != null && value is num) {
@@ -69,10 +64,6 @@ class _PillArtistsEventsState extends State<PillArtistsEvents> {
         _numEvents = value as int;
         setState(() {});
       }
-    });
-
-    setState(() {
-      _isLoading = false;
     });
   }
 
