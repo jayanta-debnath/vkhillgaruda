@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vkhgaruda/sangeet_seva/event_list.dart';
 import 'package:vkhpackages/vkhpackages.dart';
 
 class EventListPage extends StatelessWidget {
@@ -26,7 +27,10 @@ class EventListPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: const [
             SizedBox(height: 10),
-            // Place page content here
+
+            // event list
+            EventList(eventLstType: "ByDate"),
+
             SizedBox(height: 100),
           ],
         ),

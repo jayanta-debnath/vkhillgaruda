@@ -11,13 +11,13 @@ import 'package:vkhgaruda/sangeet_seva/datatypes.dart';
 class EventList extends StatefulWidget {
   final DateTime? startDate;
   final DateTime? endDate;
-  final PerformerProfile profile;
+  final PerformerProfile? profile;
   final String eventLstType; // values: ByDate, ByMobile
   const EventList(
       {super.key,
       this.startDate,
       this.endDate,
-      required this.profile,
+      this.profile,
       required this.eventLstType});
 
   @override
@@ -132,6 +132,12 @@ class EventListState extends State<EventList> {
       return;
     }
 
+    // validation
+    if (widget.eventLstType == "ByMobile" && widget.profile == null) {
+      Toaster().error("Profile not set");
+      return;
+    }
+
     setState(() {
       _isLoading = true;
     });
@@ -141,7 +147,7 @@ class EventListState extends State<EventList> {
     _mainPerformers.clear();
     if (widget.eventLstType == "ByMobile") {
       String dbpath =
-          "${Const().dbrootSangeetSeva}/EventsByMobile/${widget.profile.mobile}";
+          "${Const().dbrootSangeetSeva}/EventsByMobile/${widget.profile!.mobile}";
 
       Map<String, dynamic> json = {};
 
@@ -175,8 +181,14 @@ class EventListState extends State<EventList> {
       });
     } else if (widget.eventLstType == "ByDate") {
       String dbpath = "${Const().dbrootSangeetSeva}/EventsByDate";
-      Map<String, dynamic> kvs = await FB().getValuesByDateRange(
-          path: dbpath, startDate: _startDate, endDate: _endDate);
+      Map<String, dynamic> kvs = {};
+
+      if (_hidePastEvents) {
+        kvs = await FB()
+            .getValuesByDateRange(path: dbpath, startDate: DateTime.now());
+      } else {
+        kvs = await FB().getJson(path: dbpath);
+      }
 
       if (kvs.isNotEmpty) {
         for (var kv in kvs.entries) {
@@ -265,35 +277,38 @@ class EventListState extends State<EventList> {
     return Widgets().createTopLevelCard(
       context: context,
       child: ListTileCompact(
-        title: Text("Concert with $concertType"),
-        subtitle: Text(
-          DateFormat("EEE, dd MMM yyyy").format(_events[index].date),
-        ),
-        infotext: Text(
-          "${DateFormat("HH:mm").format(_events[index].eventStart)} to ${DateFormat("HH:mm").format(_events[index].eventEnd)}",
-        ),
-        trailing: Column(
-          children: [
-            icon,
-            Text(
-              _events[index].status,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall!
-                  .copyWith(color: icon.color),
-            )
-          ],
-        ),
-        onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (context) => EventDetails(
-                    title: "Concert Details",
-                    eventStart: _events[index].eventStart,
-                    eventEnd: _events[index].eventEnd,
-                    doubleBack: false,
-                    profile: widget.profile))),
-      ),
+          title: Text("Concert with $concertType"),
+          subtitle: Text(
+            DateFormat("EEE, dd MMM yyyy").format(_events[index].date),
+          ),
+          infotext: Text(
+            "${DateFormat("HH:mm").format(_events[index].eventStart)} to ${DateFormat("HH:mm").format(_events[index].eventEnd)}",
+          ),
+          trailing: Column(
+            children: [
+              icon,
+              Text(
+                _events[index].status,
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall!
+                    .copyWith(color: icon.color),
+              )
+            ],
+          ),
+          onTap: () {
+            if (widget.profile != null) {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => EventDetails(
+                          title: "Concert Details",
+                          eventStart: _events[index].eventStart,
+                          eventEnd: _events[index].eventEnd,
+                          doubleBack: false,
+                          profile: widget.profile!)));
+            }
+          }),
     );
   }
 
