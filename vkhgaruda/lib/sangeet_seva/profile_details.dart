@@ -743,6 +743,12 @@ class ProfileDetailsState extends State<ProfileDetails> {
         ? Center(child: CircularProgressIndicator())
         : ResponsiveScaffold(
             title: widget.title,
+            toolbarActions: [
+              ResponsiveToolbarAction(
+                icon: Icon(Icons.save),
+                onPressed: () => _save(),
+              )
+            ],
             body: SingleChildScrollView(
               child: Form(
                 key: _formKey,
@@ -850,8 +856,6 @@ class ProfileDetailsState extends State<ProfileDetails> {
                                 ),
                               ),
                               keyboardType: TextInputType.phone,
-                              readOnly:
-                                  _mobileController.text.isEmpty ? false : true,
                               onChanged: (value) => _isDirty = true,
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
