@@ -78,19 +78,36 @@ class Widgets {
     required void Function() onPressed,
     bool? imageOnRight,
     double? fixedWidth, // Optional parameter to set a specific width
+    bool? halfWidth,
   }) {
+    if (fixedWidth != null && halfWidth != null) {
+      throw Exception(
+        'Cannot set both fixedWidth and halfWidth simultaneously.',
+      );
+    }
+
+    var boxConstraints = BoxConstraints(minHeight: 50, maxHeight: 50);
+    double screenWidth = MediaQuery.sizeOf(context).width;
+    if (halfWidth != null && halfWidth) {
+      boxConstraints = BoxConstraints(
+        minHeight: 50,
+        maxHeight: 50,
+        maxWidth: screenWidth * 0.4,
+        minWidth: screenWidth * 0.4,
+      );
+    } else if (fixedWidth != null) {
+      boxConstraints = BoxConstraints(
+        minHeight: 50,
+        maxHeight: 50,
+        maxWidth: fixedWidth,
+        minWidth: fixedWidth,
+      );
+    }
+
     return GestureDetector(
       onTap: onPressed,
       child: Container(
-        constraints:
-            fixedWidth != null
-                ? BoxConstraints(
-                  minHeight: 50,
-                  maxHeight: 50,
-                  maxWidth: fixedWidth,
-                  minWidth: fixedWidth,
-                )
-                : BoxConstraints(minHeight: 50, maxHeight: 50),
+        constraints: boxConstraints,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: Theme.of(context).colorScheme.primary),

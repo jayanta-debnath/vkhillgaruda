@@ -170,100 +170,115 @@ class _SangeetSevaBodyState extends State<_SangeetSevaBody> {
                             child: Center(
                                 child: Column(children: [
                               // new profile
-                              Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: Stack(children: [
-                                  Widgets().createImageButton(
-                                      context: context,
-                                      image:
-                                          "assets/images/SangeetSeva/AddRequest.png",
-                                      imageOnRight: true,
-                                      text: "Add new profile",
-                                      onPressed: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                ProfileDetails(
-                                              title: "Add new profile",
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                      fixedWidth: 250),
-                                ]),
-                              ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment
+                                    .spaceEvenly, // Uniform gaps everywhere
+                                crossAxisAlignment: CrossAxisAlignment
+                                    .center, // Aligns items vertically
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: Stack(children: [
+                                      Widgets().createImageButton(
+                                          context: context,
+                                          image:
+                                              "assets/images/SangeetSeva/AddRequest.png",
+                                          text: "Add new profile",
+                                          halfWidth: true,
+                                          onPressed: () {
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (context) =>
+                                                    ProfileDetails(
+                                                  title: "Add new profile",
+                                                ),
+                                              ),
+                                            );
+                                          }),
+                                    ]),
+                                  ),
 
-                              // registered users
-                              Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: Stack(children: [
-                                  Widgets().createImageButton(
-                                      context: context,
-                                      image:
-                                          "assets/images/SangeetSeva/ViewProfiles.png",
-                                      imageOnRight: false,
-                                      text: "View all profiles",
-                                      onPressed: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) => ProfileList(
-                                              title: 'Performer Profiles',
-                                              icon: widget.splashImage,
+                                  // registered users
+                                  Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: Stack(children: [
+                                      Widgets().createImageButton(
+                                        context: context,
+                                        image:
+                                            "assets/images/SangeetSeva/ViewProfiles.png",
+                                        text: "View all profiles",
+                                        halfWidth: true,
+                                        onPressed: () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) => ProfileList(
+                                                title: 'Performer Profiles',
+                                                icon: widget.splashImage,
+                                              ),
                                             ),
-                                          ),
-                                        );
-                                      },
-                                      fixedWidth: 250),
-                                ]),
+                                          );
+                                        },
+                                      ),
+                                    ]),
+                                  ),
+                                ],
                               ),
 
                               // add new event
-                              Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: Stack(children: [
-                                  Widgets().createImageButton(
-                                      context: context,
-                                      image:
-                                          "assets/images/SangeetSeva/AddEvent.png",
-                                      imageOnRight: true,
-                                      text: "Add new event",
-                                      onPressed: () {
-                                        // Navigator.push(
-                                        //   context,
-                                        //   MaterialPageRoute(
-                                        //     builder: (context) => ProfileList(
-                                        //       title: 'Performer Profiles',
-                                        //       icon: widget.splashImage,
-                                        //     ),
-                                        //   ),
-                                        // );
-                                      },
-                                      fixedWidth: 250),
-                                ]),
-                              ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment
+                                    .spaceEvenly, // Uniform gaps everywhere
+                                crossAxisAlignment: CrossAxisAlignment
+                                    .center, // Aligns items vertically
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: Stack(children: [
+                                      Widgets().createImageButton(
+                                        context: context,
+                                        image:
+                                            "assets/images/SangeetSeva/AddEvent.png",
+                                        halfWidth: true,
+                                        text: "Add new event",
+                                        onPressed: () {
+                                          // Navigator.push(
+                                          //   context,
+                                          //   MaterialPageRoute(
+                                          //     builder: (context) => ProfileList(
+                                          //       title: 'Performer Profiles',
+                                          //       icon: widget.splashImage,
+                                          //     ),
+                                          //   ),
+                                          // );
+                                        },
+                                      ),
+                                    ]),
+                                  ),
 
-                              // view registered events
-                              Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: Widgets().createImageButton(
-                                    onPressed: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => EventListPage(
-                                            title: "List of events",
+                                  // view registered events
+                                  Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: Widgets().createImageButton(
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => EventListPage(
+                                              title: "List of events",
+                                            ),
                                           ),
-                                        ),
-                                      );
-                                    },
-                                    text: "View all events",
-                                    image:
-                                        "assets/images/SangeetSeva/RegisteredEvents.png",
-                                    context: context,
-                                    imageOnRight: false,
-                                    fixedWidth: 250),
+                                        );
+                                      },
+                                      text: "View all events",
+                                      image:
+                                          "assets/images/SangeetSeva/RegisteredEvents.png",
+                                      context: context,
+                                      halfWidth: true,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ])))
                       ]),
