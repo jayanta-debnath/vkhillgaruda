@@ -10,15 +10,12 @@ class NotificationPage extends StatefulWidget {
   final String title;
   final String? splashImage;
   final List<NotificationEntry>? prefilledNotifications;
-  final ThemeData? theme;
 
-  const NotificationPage({
-    super.key,
-    required this.title,
-    this.splashImage,
-    this.prefilledNotifications,
-    this.theme,
-  });
+  const NotificationPage(
+    {super.key,
+      required this.title,
+      this.splashImage,
+      this.prefilledNotifications});
 
   @override
   // ignore: library_private_types_in_public_api
@@ -26,63 +23,6 @@ class NotificationPage extends StatefulWidget {
 }
 
 class _NotificationPageState extends State<NotificationPage> {
-  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
-
-  @override
-  Widget build(BuildContext context) {
-    final rootContext = context;
-    final canPopRoot = Navigator.of(rootContext).canPop();
-
-    return Theme(
-      data: widget.theme ?? Theme.of(context),
-      child: PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, result) {
-          if (didPop) return;
-          final nav = _navigatorKey.currentState;
-          if (nav != null && nav.canPop()) {
-            nav.pop();
-          } else if (Navigator.of(rootContext).canPop()) {
-            Navigator.of(rootContext).pop();
-          }
-        },
-        child: Navigator(
-          key: _navigatorKey,
-          onGenerateRoute: (settings) {
-            return MaterialPageRoute(
-              builder: (context) => _NotificationPageBody(
-                title: widget.title,
-                splashImage: widget.splashImage,
-                prefilledNotifications: widget.prefilledNotifications,
-                onRootBack:
-                    canPopRoot ? () => Navigator.of(rootContext).pop() : null,
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _NotificationPageBody extends StatefulWidget {
-  final String title;
-  final String? splashImage;
-  final List<NotificationEntry>? prefilledNotifications;
-  final VoidCallback? onRootBack;
-
-  const _NotificationPageBody({
-    required this.title,
-    this.splashImage,
-    this.prefilledNotifications,
-    this.onRootBack,
-  });
-
-  @override
-  _NotificationPageBodyState createState() => _NotificationPageBodyState();
-}
-
-class _NotificationPageBodyState extends State<_NotificationPageBody> {
   // scalars
   final Lock _lock = Lock();
   bool _isLoading = true;
@@ -224,9 +164,6 @@ class _NotificationPageBodyState extends State<_NotificationPageBody> {
         ResponsiveScaffold(
           // title
           title: widget.title,
-          leading: widget.onRootBack != null
-              ? BackButton(onPressed: widget.onRootBack)
-              : null,
 
           // toolbar icons
           toolbarActions: [

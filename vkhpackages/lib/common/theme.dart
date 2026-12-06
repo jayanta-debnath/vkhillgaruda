@@ -167,7 +167,4 @@ class ThemeCreator {
 }
 
 ThemeData themeGaruda =
-    ThemeCreator(primaryColor: Color.fromARGB(255, 38, 134, 125)).create();
-
-ThemeData themeSangeetSeva =
     ThemeCreator(primaryColor: Color.fromARGB(255, 107, 15, 26)).create();
