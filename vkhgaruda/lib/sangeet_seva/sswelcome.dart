@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:vkhgaruda/sangeet_seva/datatypes.dart';
+import 'package:vkhgaruda/sangeet_seva/pill_artists_events.dart';
 import 'package:vkhpackages/vkhpackages.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
 class SSWelcome extends StatefulWidget {
   final Function? onAuthComplete;
@@ -20,8 +20,6 @@ class SSWelcome extends StatefulWidget {
 class SSWelcomeState extends State<SSWelcome> {
   final Lock _lock = Lock();
   String _username = "";
-  int? _numArtists;
-  int? _numEvents;
   EventRecord? _nextEvent;
 
   @override
@@ -48,87 +46,12 @@ class SSWelcomeState extends State<SSWelcome> {
 
     await _lock.synchronized(() async {
       // perform sync work here
-      _numArtists = null;
-      _numEvents = null;
       _nextEvent = null;
 
       setState(() {
         _username = Utils().getUsername();
       });
     });
-  }
-
-  Widget _createPillNumArtistsEvents(BuildContext context) {
-    return Row(
-      mainAxisAlignment:
-          MainAxisAlignment.spaceEvenly, // Uniform gaps everywhere
-      crossAxisAlignment: CrossAxisAlignment.center, // Aligns items vertically
-      children: [
-        // number of artists
-        Expanded(
-          child: Container(
-            decoration: BoxDecoration(
-                color: Color.fromARGB(255, 19, 78, 82),
-                border: Border(left: BorderSide.none, right: BorderSide.none),
-                borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(12),
-                    bottomLeft: Radius.circular(12))),
-            child: Center(
-              child: Row(
-                mainAxisAlignment:
-                    MainAxisAlignment.center, // Uniform gaps everywhere
-                crossAxisAlignment:
-                    CrossAxisAlignment.center, // Aligns items vertically
-                children: [
-                  Icon(
-                    Icons.mic,
-                    size: 16,
-                    color: Color.fromARGB(255, 253, 248, 242),
-                  ),
-                  Text('Artists: $_numArtists',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium!
-                          .copyWith(color: Color.fromARGB(255, 253, 248, 242))),
-                ],
-              ),
-            ),
-          ),
-        ),
-
-        // number of events
-        Expanded(
-          child: Container(
-            decoration: BoxDecoration(
-                color: Color.fromARGB(255, 166, 114, 14),
-                border: Border(right: BorderSide.none, left: BorderSide.none),
-                borderRadius: BorderRadius.only(
-                    topRight: Radius.circular(12),
-                    bottomRight: Radius.circular(12))),
-            child: Center(
-              child: Row(
-                mainAxisAlignment:
-                    MainAxisAlignment.center, // Uniform gaps everywhere
-                crossAxisAlignment:
-                    CrossAxisAlignment.center, // Aligns items vertically
-                children: [
-                  Icon(
-                    Icons.calendar_month,
-                    size: 16,
-                    color: Color.fromARGB(255, 255, 251, 245),
-                  ),
-                  Text('Concerts: $_numEvents',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium!
-                          .copyWith(color: Color.fromARGB(255, 255, 251, 245))),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
   }
 
   Widget _createTileNextEvent(BuildContext context) {
@@ -187,8 +110,7 @@ class SSWelcomeState extends State<SSWelcome> {
           SizedBox(
             height: 8,
           ),
-          if (_numArtists != null && _numEvents != null)
-            _createPillNumArtistsEvents(context),
+          PillArtistsEvents(),
 
           // next event
           SizedBox(
