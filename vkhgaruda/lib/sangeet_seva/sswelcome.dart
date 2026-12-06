@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:synchronized/synchronized.dart';
+import 'package:vkhgaruda/sangeet_seva/datatypes.dart';
 import 'package:vkhpackages/vkhpackages.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -19,7 +20,9 @@ class SSWelcome extends StatefulWidget {
 class SSWelcomeState extends State<SSWelcome> {
   final Lock _lock = Lock();
   String _username = "";
-  String _version = "";
+  int? _numArtists;
+  int? _numEvents;
+  EventRecord? _nextEvent;
 
   @override
   void initState() {
@@ -39,18 +42,97 @@ class SSWelcomeState extends State<SSWelcome> {
 
   Future<void> refresh() async {
     // perform async work here
-    final packageInfo = await PackageInfo.fromPlatform();
-    _version = packageInfo.version;
 
     // get username from local storage
     await Utils().fetchUserBasics();
 
     await _lock.synchronized(() async {
       // perform sync work here
+      _numArtists = null;
+      _numEvents = null;
+      _nextEvent = null;
+
       setState(() {
         _username = Utils().getUsername();
       });
     });
+  }
+
+  Widget _createPillNumArtistsEvents(BuildContext context) {
+    return Row(
+      mainAxisAlignment:
+          MainAxisAlignment.spaceEvenly, // Uniform gaps everywhere
+      crossAxisAlignment: CrossAxisAlignment.center, // Aligns items vertically
+      children: [
+        // number of artists
+        Expanded(
+          child: Container(
+            decoration: BoxDecoration(
+                color: Color.fromARGB(255, 19, 78, 82),
+                border: Border(left: BorderSide.none, right: BorderSide.none),
+                borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(12),
+                    bottomLeft: Radius.circular(12))),
+            child: Center(
+              child: Row(
+                mainAxisAlignment:
+                    MainAxisAlignment.center, // Uniform gaps everywhere
+                crossAxisAlignment:
+                    CrossAxisAlignment.center, // Aligns items vertically
+                children: [
+                  Icon(
+                    Icons.mic,
+                    size: 16,
+                    color: Color.fromARGB(255, 253, 248, 242),
+                  ),
+                  Text('Artists: $_numArtists',
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodyMedium!
+                          .copyWith(color: Color.fromARGB(255, 253, 248, 242))),
+                ],
+              ),
+            ),
+          ),
+        ),
+
+        // number of events
+        Expanded(
+          child: Container(
+            decoration: BoxDecoration(
+                color: Color.fromARGB(255, 166, 114, 14),
+                border: Border(right: BorderSide.none, left: BorderSide.none),
+                borderRadius: BorderRadius.only(
+                    topRight: Radius.circular(12),
+                    bottomRight: Radius.circular(12))),
+            child: Center(
+              child: Row(
+                mainAxisAlignment:
+                    MainAxisAlignment.center, // Uniform gaps everywhere
+                crossAxisAlignment:
+                    CrossAxisAlignment.center, // Aligns items vertically
+                children: [
+                  Icon(
+                    Icons.calendar_month,
+                    size: 16,
+                    color: Color.fromARGB(255, 255, 251, 245),
+                  ),
+                  Text('Concerts: $_numEvents',
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodyMedium!
+                          .copyWith(color: Color.fromARGB(255, 255, 251, 245))),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _createTileNextEvent(BuildContext context) {
+    return Container();
   }
 
   @override
@@ -67,7 +149,7 @@ class SSWelcomeState extends State<SSWelcome> {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.5),
+                  color: Colors.black.withValues(alpha: 0.5),
                   spreadRadius: 5,
                   blurRadius: 7,
                   offset: Offset(0, 3),
@@ -100,30 +182,20 @@ class SSWelcomeState extends State<SSWelcome> {
             'ISKCON Vaikuntha Hill',
             style: Theme.of(context).textTheme.headlineMedium,
           ),
-          if (_version.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Text(
-                'v$_version',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall!.copyWith(color: Colors.grey),
-              ),
-            ),
 
-          // signup button
-          SizedBox(height: 10),
-          if (_username.isEmpty && widget.onAuthComplete != null)
-            ElevatedButton(
-              onPressed: () {
-                smsAuth(context, () async {
-                  // auth complete.
+          // pill for number of artists and events
+          SizedBox(
+            height: 8,
+          ),
+          if (_numArtists != null && _numEvents != null)
+            _createPillNumArtistsEvents(context),
 
-                  widget.onAuthComplete!();
-                });
-              },
-              child: Text('Signup / Login'),
-            ),
+          // next event
+          SizedBox(
+            height: 8,
+          ),
+          // if (_nextEvent != null)
+          _createTileNextEvent(context),
         ],
       ),
     );
