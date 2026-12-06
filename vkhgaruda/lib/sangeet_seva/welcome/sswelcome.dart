@@ -65,51 +65,69 @@ class SSWelcomeState extends State<SSWelcome> {
       padding: const EdgeInsets.all(8.0),
       child: Column(
         children: [
-          // image
-          Container(
-            height: 200,
-            width: 200,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.5),
-                  spreadRadius: 5,
-                  blurRadius: 7,
-                  offset: Offset(0, 3),
+          Row(
+            children: [
+              // image
+              Container(
+                height: 100,
+                width: 100,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.5),
+                      spreadRadius: 5,
+                      blurRadius: 7,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            child: ClipOval(
-              child: Image.asset(
-                'assets/images/Logo/SangeetSeva.png',
-                fit: BoxFit.cover,
+                child: ClipOval(
+                  child: Image.asset(
+                    'assets/images/Logo/SangeetSeva.png',
+                    fit: BoxFit.cover,
+                  ),
+                ),
               ),
-            ),
-          ),
 
-          // all text
-          SizedBox(height: 16),
-          Text('Welcome, ${_username.isEmpty ? 'Guest' : _username}',
-              style: Theme.of(context).textTheme.bodyMedium),
-          SizedBox(height: 8),
-          Text(
-            'Govinda Sangeet Seva',
-            style: TextStyle(
-              fontFamily: 'Pacifico',
-              fontSize: 24.0,
-              letterSpacing: 2.0,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ),
-          Text(
-            'ISKCON Vaikuntha Hill',
-            style: Theme.of(context).textTheme.headlineMedium,
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 8.0),
+                  child: Column(
+                    children: [
+                      // welcome text
+                      Text(
+                        'Welcome, ${_username.isEmpty ? 'Guest' : _username}',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+
+                      // app name
+                      SizedBox(height: 8),
+                      Text(
+                        'Govinda Sangeet Seva',
+                        style: TextStyle(
+                          fontFamily: 'Pacifico',
+                          fontSize: 18.0,
+                          letterSpacing: 1.0,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+
+                      // 'ISKCON Vaikuntha Hill'
+                      Text(
+                        'ISKCON Vaikuntha Hill',
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
 
           // pill for number of artists and events
           SizedBox(
-            height: 8,
+            height: 16,
           ),
           PillArtistsEvents(key: _keyPillArtistsEvents),
 
