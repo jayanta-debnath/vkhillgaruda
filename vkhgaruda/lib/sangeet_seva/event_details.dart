@@ -442,7 +442,8 @@ class _EventDetailsState extends State<EventDetails> {
               children: [
                 Text("Change event to $action"),
                 SizedBox(height: 10),
-                Text("Remarks:", style: themeGaruda.textTheme.headlineSmall),
+                Text("Remarks:",
+                    style: Theme.of(context).textTheme.headlineSmall),
                 TextField(
                   maxLines: 2,
                   controller: _noteTempleController,

@@ -125,66 +125,63 @@ class _ProfileListState extends State<ProfileList> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: themeGaruda,
-      child: Stack(
-        children: [
-          Scaffold(
-            appBar: AppBar(
-              title: Text(widget.title),
-              actions: [
-                IconButton(
-                  icon: Icon(Icons.add),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => ProfileDetails(
-                          title: "Add new profile",
-                        ),
+    return Stack(
+      children: [
+        Scaffold(
+          appBar: AppBar(
+            title: Text(widget.title),
+            actions: [
+              IconButton(
+                icon: Icon(Icons.add),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ProfileDetails(
+                        title: "Add new profile",
                       ),
-                    );
-                  },
-                )
-              ],
-            ),
-            body: RefreshIndicator(
-                onRefresh: refresh,
-                child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    child: Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Column(children: [
-                          // leave some space at top
-                          SizedBox(height: 10),
+                    ),
+                  );
+                },
+              )
+            ],
+          ),
+          body: RefreshIndicator(
+              onRefresh: refresh,
+              child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Column(children: [
+                        // leave some space at top
+                        SizedBox(height: 10),
 
-                          // performers list
+                        // performers list
 
-                          // existing profiles
-                          ListView.builder(
-                            shrinkWrap: true,
-                            physics: NeverScrollableScrollPhysics(),
-                            itemCount: _performers.length,
-                            itemBuilder: (context, index) {
-                              return Card(child: _createPerformerCard(index));
-                            },
+                        // existing profiles
+                        ListView.builder(
+                          shrinkWrap: true,
+                          physics: NeverScrollableScrollPhysics(),
+                          itemCount: _performers.length,
+                          itemBuilder: (context, index) {
+                            return Card(child: _createPerformerCard(index));
+                          },
+                        ),
+
+                        // empty message
+                        if (_performers.isEmpty)
+                          Center(
+                            child: Text("No profiles found"),
                           ),
 
-                          // empty message
-                          if (_performers.isEmpty)
-                            Center(
-                              child: Text("No profiles found"),
-                            ),
+                        // leave some space at bottom
+                        SizedBox(height: 100),
+                      ])))),
+        ),
 
-                          // leave some space at bottom
-                          SizedBox(height: 100),
-                        ])))),
-          ),
-
-          // circular progress indicator
-          if (_isLoading) LoadingOverlay(image: widget.icon)
-        ],
-      ),
+        // circular progress indicator
+        if (_isLoading) LoadingOverlay(image: widget.icon)
+      ],
     );
   }
 }

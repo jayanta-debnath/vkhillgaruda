@@ -126,7 +126,9 @@ class ThemeCreator {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.all(primaryColor),
-        trackColor: WidgetStateProperty.all(primaryColor.withOpacity(0.5)),
+        trackColor: WidgetStateProperty.all(
+          primaryColor.withValues(alpha: 0.5),
+        ),
       ),
 
       // Divider
@@ -163,3 +165,9 @@ class ThemeCreator {
     );
   }
 }
+
+ThemeData themeGaruda =
+    ThemeCreator(primaryColor: Color.fromARGB(255, 38, 134, 125)).create();
+
+ThemeData themeSangeetSeva =
+    ThemeCreator(primaryColor: Color.fromARGB(255, 107, 15, 26)).create();

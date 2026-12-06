@@ -11,8 +11,14 @@ import 'package:vkhpackages/vkhpackages.dart';
 class SangeetSeva extends StatefulWidget {
   final String title;
   final String? splashImage;
+  final ThemeData? theme;
 
-  const SangeetSeva({super.key, required this.title, this.splashImage});
+  const SangeetSeva({
+    super.key,
+    required this.title,
+    this.splashImage,
+    this.theme,
+  });
 
   @override
   // ignore: library_private_types_in_public_api
@@ -20,6 +26,60 @@ class SangeetSeva extends StatefulWidget {
 }
 
 class _SangeetSevaState extends State<SangeetSeva> {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+
+  @override
+  Widget build(BuildContext context) {
+    final rootContext = context;
+    final canPopRoot = Navigator.of(rootContext).canPop();
+
+    return Theme(
+      data: widget.theme ?? themeSangeetSeva,
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) {
+          if (didPop) return;
+          final nav = _navigatorKey.currentState;
+          if (nav != null && nav.canPop()) {
+            nav.pop();
+          } else if (Navigator.of(rootContext).canPop()) {
+            Navigator.of(rootContext).pop();
+          }
+        },
+        child: Navigator(
+          key: _navigatorKey,
+          onGenerateRoute: (settings) {
+            return MaterialPageRoute(
+              builder: (context) => _SangeetSevaBody(
+                title: widget.title,
+                splashImage: widget.splashImage,
+                onRootBack:
+                    canPopRoot ? () => Navigator.of(rootContext).pop() : null,
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _SangeetSevaBody extends StatefulWidget {
+  final String title;
+  final String? splashImage;
+  final VoidCallback? onRootBack;
+
+  const _SangeetSevaBody({
+    required this.title,
+    this.splashImage,
+    this.onRootBack,
+  });
+
+  @override
+  _SangeetSevaBodyState createState() => _SangeetSevaBodyState();
+}
+
+class _SangeetSevaBodyState extends State<_SangeetSevaBody> {
   // global keys
 
   // scalars
@@ -80,6 +140,9 @@ class _SangeetSevaState extends State<SangeetSeva> {
       children: [
         Scaffold(
           appBar: AppBar(
+            leading: widget.onRootBack != null
+                ? BackButton(onPressed: widget.onRootBack)
+                : null,
             title: Text(widget.title),
             actions: [],
           ),

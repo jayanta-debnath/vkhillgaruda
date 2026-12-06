@@ -1,11 +1,6 @@
-import 'dart:convert';
-import 'dart:math';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:vkhpackages/vkhpackages.dart';
-import 'package:http/http.dart' as http;
-import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 
 class Widgets {
@@ -431,6 +426,7 @@ class Widgets {
       // show dialog for desktop
       return await showDialog(
         context: context,
+        useRootNavigator: false,
         builder: (BuildContext context) {
           return AlertDialog(
             title: Text(title ?? ''),
@@ -452,6 +448,7 @@ class Widgets {
       // show top modal for mobile
       return await showGeneralDialog(
         context: context,
+        useRootNavigator: false,
         barrierDismissible: skipCancel ? false : true,
         barrierLabel:
             MaterialLocalizations.of(context).modalBarrierDismissLabel,
