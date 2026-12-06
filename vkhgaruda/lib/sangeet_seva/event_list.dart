@@ -26,7 +26,7 @@ class EventList extends StatefulWidget {
 
 // hint: put the global key as a member of the calling class
 // instantiate this class with a global key
-// final GlobalKey<EventListState> _keySummary = GlobalKey<EventListState>();
+// final GlobalKey<EventListState> _keyEventList = GlobalKey<EventListState>();
 
 class EventListState extends State<EventList> {
   // scalars
@@ -316,70 +316,67 @@ class EventListState extends State<EventList> {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: Center(
-          child: Column(
-            children: [
-              // filters
-              RadioRow(
-                  items: ["Upcoming events", "All events"],
-                  compact: true,
-                  onChanged: (value) {
-                    if (value == "All events") {
-                      _hidePastEvents = false;
-                      refresh();
-                    } else if (value == "Upcoming events") {
-                      _hidePastEvents = true;
-                      refresh();
-                    }
-                  }),
-
-              // list of events
-              SizedBox(
-                height: 8,
-              ),
-              Widgets().createTopLevelResponsiveContainer(context, [
-                // your widgets here
-                ...List.generate(_events.length, (index) {
-                  return GestureDetector(
-                    onTap: () async {
-                      PerformerProfile? profile = await SSUtils()
-                          .getPerformerProfile(
-                              _events[index].eventRequesterMobile);
-
-                      if (profile != null) {
-                        // ignore: use_build_context_synchronously
-                        Navigator.push(context,
-                            MaterialPageRoute(builder: (context) {
-                          return EventDetails(
-                            title: "Concert details",
-                            eventStart: _events[index].eventStart,
-                            eventEnd: _events[index].eventEnd,
-                            profile: profile,
-                            doubleBack: false,
-                          );
-                        }));
-                      }
-                    },
-                    child: _createEventCard(index),
-                  );
+      child: Center(
+        child: Column(
+          children: [
+            // filters
+            RadioRow(
+                items: ["Upcoming events", "All events"],
+                compact: true,
+                onChanged: (value) {
+                  if (value == "All events") {
+                    _hidePastEvents = false;
+                    refresh();
+                  } else if (value == "Upcoming events") {
+                    _hidePastEvents = true;
+                    refresh();
+                  }
                 }),
-              ]),
 
-              // loading
-              if (_isLoading) Center(child: CircularProgressIndicator()),
+            // list of events
+            SizedBox(
+              height: 8,
+            ),
+            Widgets().createTopLevelResponsiveContainer(context, [
+              // your widgets here
+              ...List.generate(_events.length, (index) {
+                return GestureDetector(
+                  onTap: () async {
+                    PerformerProfile? profile = await SSUtils()
+                        .getPerformerProfile(
+                            _events[index].eventRequesterMobile);
 
-              // empty message
-              if (_events.isEmpty)
-                Center(
-                  child: Text("No events found"),
-                ),
+                    if (profile != null) {
+                      // ignore: use_build_context_synchronously
+                      Navigator.push(context,
+                          MaterialPageRoute(builder: (context) {
+                        return EventDetails(
+                          title: "Concert details",
+                          eventStart: _events[index].eventStart,
+                          eventEnd: _events[index].eventEnd,
+                          profile: profile,
+                          doubleBack: false,
+                        );
+                      }));
+                    }
+                  },
+                  child: _createEventCard(index),
+                );
+              }),
+            ]),
 
-              // leave some space at bottom
-              SizedBox(height: 100),
-            ],
-          ),
+            // loading
+            if (_isLoading) Center(child: CircularProgressIndicator()),
+
+            // empty message
+            if (_events.isEmpty)
+              Center(
+                child: Text("No events found"),
+              ),
+
+            // leave some space at bottom
+            SizedBox(height: 100),
+          ],
         ),
       ),
     );
