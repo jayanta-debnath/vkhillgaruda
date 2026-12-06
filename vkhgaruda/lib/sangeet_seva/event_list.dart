@@ -324,6 +324,7 @@ class EventListState extends State<EventList> {
               // filters
               RadioRow(
                   items: ["Upcoming events", "All events"],
+                  compact: true,
                   onChanged: (value) {
                     if (value == "All events") {
                       _hidePastEvents = false;

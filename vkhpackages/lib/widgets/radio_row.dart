@@ -5,12 +5,15 @@ class RadioRow extends StatefulWidget {
   final int? selectedIndex;
   final void Function(String) onChanged;
   final Color? color;
+  final bool? compact;
+
   const RadioRow({
     super.key,
     required this.items,
     this.selectedIndex,
     required this.onChanged,
     this.color,
+    this.compact,
   });
 
   @override
@@ -88,7 +91,9 @@ class RadioRowState extends State<RadioRow> {
                               : Radius.zero,
                     ),
                   ),
-                  padding: EdgeInsets.all(8),
+                  padding: EdgeInsets.all(
+                    (widget.compact != null && widget.compact!) ? 0 : 8,
+                  ),
                   child: Center(
                     child: Text(
                       item,
