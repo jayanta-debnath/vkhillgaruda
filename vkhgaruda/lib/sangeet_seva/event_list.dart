@@ -333,6 +333,7 @@ class EventListState extends State<EventList> {
                               _events[index].eventRequesterMobile);
 
                       if (profile != null) {
+                        // ignore: use_build_context_synchronously
                         Navigator.push(context,
                             MaterialPageRoute(builder: (context) {
                           return EventDetails(
