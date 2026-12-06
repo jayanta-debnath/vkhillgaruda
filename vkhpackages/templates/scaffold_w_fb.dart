@@ -9,9 +9,8 @@ import 'package:vkhpackages/vkhpackages.dart';
 class Sales extends StatefulWidget {
   final String title;
   final String? splashImage;
-  final ThemeData? theme;
 
-  const Sales({super.key, required this.title, this.splashImage, this.theme});
+  const Sales({super.key, required this.title, this.splashImage});
 
   @override
   // ignore: library_private_types_in_public_api
@@ -19,60 +18,6 @@ class Sales extends StatefulWidget {
 }
 
 class _SalesState extends State<Sales> {
-  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
-
-  @override
-  Widget build(BuildContext context) {
-    final rootContext = context;
-    final canPopRoot = Navigator.of(rootContext).canPop();
-
-    return Theme(
-      data: widget.theme ?? Theme.of(context),
-      child: PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, result) {
-          if (didPop) return;
-          final nav = _navigatorKey.currentState;
-          if (nav != null && nav.canPop()) {
-            nav.pop();
-          } else if (Navigator.of(rootContext).canPop()) {
-            Navigator.of(rootContext).pop();
-          }
-        },
-        child: Navigator(
-          key: _navigatorKey,
-          onGenerateRoute: (settings) {
-            return MaterialPageRoute(
-              builder: (context) => _SalesBody(
-                title: widget.title,
-                splashImage: widget.splashImage,
-                onRootBack:
-                    canPopRoot ? () => Navigator.of(rootContext).pop() : null,
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _SalesBody extends StatefulWidget {
-  final String title;
-  final String? splashImage;
-  final VoidCallback? onRootBack;
-
-  const _SalesBody({
-    required this.title,
-    this.splashImage,
-    this.onRootBack,
-  });
-
-  @override
-  _SalesBodyState createState() => _SalesBodyState();
-}
-
-class _SalesBodyState extends State<_SalesBody> {
   // scalars
   final Lock _lock = Lock();
   bool _isLoading = true;
@@ -85,6 +30,11 @@ class _SalesBodyState extends State<_SalesBody> {
   @override
   initState() {
     super.initState();
+
+    // listen for database events
+    String dbdate = DateFormat("yyyy-MM-dd").format(DateTime.now());
+    String dbpath = "${Const().dbrootGaruda}/Deepotsava/Sales/$dbdate";
+    _addListeners(dbpath);
 
     refresh();
   }
@@ -119,8 +69,7 @@ class _SalesBodyState extends State<_SalesBody> {
 
       // refresh all child widgets
 
-      // listen for database events
-      _addListeners(dbpath);
+
     });
 
     setState(() {
@@ -173,9 +122,6 @@ class _SalesBodyState extends State<_SalesBody> {
         ResponsiveScaffold(
           // title
           title: widget.title,
-          leading: widget.onRootBack != null
-              ? BackButton(onPressed: widget.onRootBack)
-              : null,
 
           // toolbar icons
           toolbarActions: [

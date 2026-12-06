@@ -191,6 +191,22 @@ class ProfileDetailsState extends State<ProfileDetails> {
       widget.onProfileSaved!(_profile!);
     }
 
+    // update number of artists
+    if (widget.oldUserDetails == null) {
+      String cntpath = "${Const().dbrootSangeetSeva}/Misc/CntArtists";
+      FB().getValue(path: cntpath).then((value) {
+        if (value == null) {
+          Toaster().error("Could not update number of artists");
+          return;
+        }
+
+        int newValue =
+            value is int ? value : int.tryParse(value.toString()) ?? 0;
+        newValue++;
+        FB().setValue(path: cntpath, value: (newValue == 0 ? value : newValue));
+      });
+    }
+
     // prepare for return
     _isDirty = false;
     Toaster().info("Profile saved");

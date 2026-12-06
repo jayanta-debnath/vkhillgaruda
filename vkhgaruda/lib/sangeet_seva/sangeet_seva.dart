@@ -95,6 +95,21 @@ class _SangeetSevaBodyState extends State<_SangeetSevaBody> {
   initState() {
     super.initState();
 
+    // initialize some firebase elements
+    String artpath = "${Const().dbrootSangeetSeva}/Misc/CntArtists";
+    FB().getValue(path: artpath).then((value) {
+      if (value == null || value is! num) {
+        FB().setValue(path: artpath, value: 0);
+      }
+    });
+
+    String evpath = "${Const().dbrootSangeetSeva}/Misc/CntEvents";
+    FB().getValue(path: evpath).then((value) {
+      if (value == null || value is! num) {
+        FB().setValue(path: evpath, value: 0);
+      }
+    });
+
     refresh();
   }
 

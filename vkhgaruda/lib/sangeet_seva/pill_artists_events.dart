@@ -1,5 +1,8 @@
+import 'dart:async';
+
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
-import 'package:synchronized/synchronized.dart';
+import 'package:vkhpackages/vkhpackages.dart';
 
 class PillArtistsEvents extends StatefulWidget {
   const PillArtistsEvents({super.key});
@@ -14,13 +17,21 @@ class PillArtistsEvents extends StatefulWidget {
 
 // make the class private if no GlobalKey is used
 class _PillArtistsEventsState extends State<PillArtistsEvents> {
-  final Lock _lock = Lock();
+  // scalars
   int? _numArtists;
   int? _numEvents;
+  bool _isLoading = true;
+
+  // controllers, listeners and focus nodes
+  List<StreamSubscription<DatabaseEvent>> _listeners = [];
 
   @override
   void initState() {
     super.initState();
+
+    // listen for database events
+    String dbpath = "${Const().dbrootSangeetSeva}/Misc";
+    _addListeners(dbpath);
 
     refresh();
   }
@@ -31,17 +42,68 @@ class _PillArtistsEventsState extends State<PillArtistsEvents> {
 
     // dispose all controllers
 
+    // listeners
+    for (var listener in _listeners) {
+      listener.cancel();
+    }
+
     super.dispose();
   }
 
   Future<void> refresh() async {
-    await _lock.synchronized(() async {
-      // perform your work here
-      _numArtists = null;
-      _numEvents = null;
-
-      setState(() {});
+    setState(() {
+      _isLoading = true;
     });
+
+    String artpath = "${Const().dbrootSangeetSeva}/Misc/CntArtists";
+    FB().getValue(path: artpath).then((value) {
+      if (value != null && value is num) {
+        _numArtists = value as int;
+        setState(() {});
+      }
+    });
+
+    String evtpath = "${Const().dbrootSangeetSeva}/Misc/CntEvents";
+    FB().getValue(path: evtpath).then((value) {
+      if (value != null && value is num) {
+        _numEvents = value as int;
+        setState(() {});
+      }
+    });
+
+    setState(() {
+      _isLoading = false;
+    });
+  }
+
+  void _addListeners(String dbpath) {
+    for (var listener in _listeners) {
+      listener.cancel();
+    }
+    FB().listenForChange(
+      dbpath,
+      FBCallbacks(
+        // add
+        add: (data) {
+          // _addData(data);
+        },
+
+        // edit
+        edit: () {
+          refresh();
+        },
+
+        // delete
+        delete: (data) async {
+          // _deleteData(data);
+        },
+
+        // get listeners
+        getListeners: (listeners) {
+          _listeners = listeners;
+        },
+      ),
+    );
   }
 
   @override
@@ -66,15 +128,16 @@ class _PillArtistsEventsState extends State<PillArtistsEvents> {
                           bottomLeft: Radius.circular(12))),
                   child: Center(
                     child: Row(
-                      mainAxisAlignment:
-                          MainAxisAlignment.center, // Uniform gaps everywhere
-                      crossAxisAlignment:
-                          CrossAxisAlignment.center, // Aligns items vertically
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Icon(
                           Icons.mic,
                           size: 16,
                           color: Color.fromARGB(255, 253, 248, 242),
+                        ),
+                        SizedBox(
+                          width: 1,
                         ),
                         Text('Artists: $_numArtists',
                             style: Theme.of(context)
@@ -100,15 +163,16 @@ class _PillArtistsEventsState extends State<PillArtistsEvents> {
                           bottomRight: Radius.circular(12))),
                   child: Center(
                     child: Row(
-                      mainAxisAlignment:
-                          MainAxisAlignment.center, // Uniform gaps everywhere
-                      crossAxisAlignment:
-                          CrossAxisAlignment.center, // Aligns items vertically
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Icon(
                           Icons.calendar_month,
                           size: 16,
                           color: Color.fromARGB(255, 255, 251, 245),
+                        ),
+                        SizedBox(
+                          width: 1,
                         ),
                         Text('Concerts: $_numEvents',
                             style: Theme.of(context)
