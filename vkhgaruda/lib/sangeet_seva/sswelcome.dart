@@ -83,29 +83,22 @@ class SSWelcomeState extends State<SSWelcome> {
           ),
 
           // all text
-          SizedBox(height: 10),
-          Text('Welcome', style: Theme.of(context).textTheme.headlineSmall),
-          Text(
-            _username.isEmpty ? 'Guest' : _username,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
+          SizedBox(height: 16),
+          Text('Welcome, ${_username.isEmpty ? 'Guest' : _username}',
+              style: Theme.of(context).textTheme.bodyMedium),
           SizedBox(height: 8),
           Text(
-            'ISKCON Vaikuntha Hill',
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          Text(
             'Govinda Sangeet Seva',
-            // style: GoogleFonts.pacifico(
-            //   textStyle: Theme.of(context).textTheme.headlineLarge,
-            //   color: Theme.of(context).colorScheme.primary,
-            // ),
             style: TextStyle(
               fontFamily: 'Pacifico',
               fontSize: 24.0,
               letterSpacing: 2.0,
               color: Theme.of(context).colorScheme.primary,
             ),
+          ),
+          Text(
+            'ISKCON Vaikuntha Hill',
+            style: Theme.of(context).textTheme.headlineMedium,
           ),
           if (_version.isNotEmpty)
             Padding(
