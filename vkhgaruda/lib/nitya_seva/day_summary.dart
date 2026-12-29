@@ -357,7 +357,6 @@ class DaySummaryState extends State<DaySummary> {
 
   Widget _createGrandTotal(BuildContext context) {
     double width = 100;
-    double height = 110;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -365,7 +364,6 @@ class DaySummaryState extends State<DaySummary> {
         // total tickets sold
         SizedBox(
           width: width,
-          height: height,
           child: Card(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8.0), // Set the border radius
@@ -410,7 +408,6 @@ class DaySummaryState extends State<DaySummary> {
         // total amount
         SizedBox(
           width: width * 1.25,
-          height: height,
           child: Card(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8.0), // Set the border radius

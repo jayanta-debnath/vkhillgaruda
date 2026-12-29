@@ -45,15 +45,17 @@ class _WelcomeState extends State<Welcome> {
 
     // perform sync work here
     await _lock.synchronized(() async {
-      setState(() {
-        _version = packageInfo.version;
-        UserBasics? basics = Utils().getUserBasics();
+      if (mounted) {
+        setState(() {
+          _version = packageInfo.version;
+          UserBasics? basics = Utils().getUserBasics();
 
-        if (basics != null) {
-          _username = basics.name;
-          _mobile = basics.mobile;
-        }
-      });
+          if (basics != null) {
+            _username = basics.name;
+            _mobile = basics.mobile;
+          }
+        });
+      }
     });
   }
 
