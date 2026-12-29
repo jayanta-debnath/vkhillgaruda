@@ -24,7 +24,7 @@ class _FestivalRecordByEventState extends State<FestivalRecordByEvent> {
 
   // lists
   final List<String> _festivalNames = [];
-  final Map<int, int> _ticketsSold = {}; // <yes, count>
+  final Map<String, int> _ticketsSold = {}; // <yes, count>
 
   // controllers, listeners and focus nodes
 
@@ -79,7 +79,7 @@ class _FestivalRecordByEventState extends State<FestivalRecordByEvent> {
   }
 
   Widget _createDataTile(int index) {
-    int year = _ticketsSold.keys.toList()[index];
+    String year = _ticketsSold.keys.toList()[index];
     int value = _ticketsSold[year] ?? 0;
 
     // Find the max value for scaling
@@ -91,8 +91,7 @@ class _FestivalRecordByEventState extends State<FestivalRecordByEvent> {
     double barFraction = maxValue > 0 ? value / maxValue : 0;
 
     return ListTile(
-      leading: Text(year.toString(),
-          style: Theme.of(context).textTheme.headlineSmall),
+      leading: Text(year, style: Theme.of(context).textTheme.headlineSmall),
       title: LayoutBuilder(
         builder: (context, constraints) {
           double barWidth = constraints.maxWidth * barFraction;
@@ -183,6 +182,7 @@ class _FestivalRecordByEventState extends State<FestivalRecordByEvent> {
       }
 
       List<String> recordsThisYearKeys = recordsThisYear.keys.toList();
+      int dayCnt = 0;
       for (var key in recordsThisYearKeys) {
         var sessionsRaw = recordsThisYear[key];
         var sessionsMap = Utils().convertRawToJson(sessionsRaw);
@@ -192,15 +192,20 @@ class _FestivalRecordByEventState extends State<FestivalRecordByEvent> {
           var sessionMap = Utils().convertRawToJson(sessionsMap[sessionKey]);
           Session sessionSettings = Utils()
               .convertRawToDatatype(sessionMap['Settings'], Session.fromJson);
-          int year = int.parse(DateFormat("yyyy").format(startOfYear));
+          String year = DateFormat("yyyy").format(startOfYear);
           if (sessionSettings.name == festivalName) {
             setState(() {
               if (_ticketsSold[year] == null) {
                 _ticketsSold[year] = sessionMap['Tickets'].length;
+                dayCnt = 1;
               } else {
-                _ticketsSold[year] =
-                    (_ticketsSold[year]! + sessionMap['Tickets'].length)
-                        .toInt();
+                // rename the old key
+                _ticketsSold["$year-day$dayCnt"] = _ticketsSold[year]!;
+                _ticketsSold.remove(year);
+
+                // create new entry for another day
+                dayCnt++;
+                _ticketsSold["$year-day$dayCnt"] = sessionMap['Tickets'].length;
               }
             });
           }
