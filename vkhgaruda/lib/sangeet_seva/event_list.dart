@@ -187,7 +187,8 @@ class EventListState extends State<EventList> {
         kvs = await FB()
             .getValuesByDateRange(path: dbpath, startDate: DateTime.now());
       } else {
-        kvs = await FB().getJson(path: dbpath);
+        kvs = await FB().getJsonByDateRange(
+            path: dbpath, startDate: _startDate, endDate: _endDate);
       }
 
       if (kvs.isNotEmpty) {
@@ -312,6 +313,12 @@ class EventListState extends State<EventList> {
     );
   }
 
+  Future<void> _onMonthChange(DateTime month) async {
+    _startDate = Utils().getBeginOfMonth(month);
+    _endDate = Utils().getEndOfMonth(month);
+    await refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -321,17 +328,24 @@ class EventListState extends State<EventList> {
           children: [
             // filters
             RadioRow(
-                items: ["Upcoming events", "All events"],
+                items: ["Upcoming concerts", "All concerts"],
                 compact: true,
                 onChanged: (value) {
-                  if (value == "All events") {
+                  if (value == "All concerts") {
                     _hidePastEvents = false;
                     refresh();
-                  } else if (value == "Upcoming events") {
+                  } else if (value == "Upcoming concerts") {
                     _hidePastEvents = true;
                     refresh();
                   }
                 }),
+
+            // month scroller
+            SizedBox(
+              height: 8,
+            ),
+            if (!_hidePastEvents)
+              DateHeaderMonth(onMonthChanged: _onMonthChange),
 
             // list of events
             SizedBox(

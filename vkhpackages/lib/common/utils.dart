@@ -174,6 +174,14 @@ class Utils {
     return false;
   }
 
+  DateTime getBeginOfMonth(DateTime month) {
+    return DateTime(month.year, month.month, 1);
+  }
+
+  DateTime getEndOfMonth(DateTime month) {
+    return DateTime(month.year, month.month + 1, 0);
+  }
+
   String getFestivalIcon(String festival) {
     for (var seva in festivalIcons) {
       if (seva['name'] == festival) {

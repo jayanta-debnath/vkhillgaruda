@@ -222,12 +222,12 @@ class _SangeetSevaState extends State<SangeetSeva> {
                                           context,
                                           MaterialPageRoute(
                                             builder: (context) => EventListPage(
-                                              title: "List of events",
+                                              title: "List of concerts",
                                             ),
                                           ),
                                         );
                                       },
-                                      text: "View all events",
+                                      text: "View all concerts",
                                       image:
                                           "assets/images/SangeetSeva/RegisteredEvents.png",
                                       context: context,
