@@ -532,7 +532,26 @@ class Utils {
         }
       }
     }
-    ;
+
+    // store the count for festival record
+    // check if entry for date already exists
+    String dat = DateFormat("yyyy-MM-dd").format(session.timestamp);
+    String dbpathFestival =
+        "${Const().dbrootGaruda}/NityaSeva/FestivalRecords/$dat";
+    int cnt = 0;
+    if (await FB().pathExists(dbpathFestival)) {
+      // add to the number
+      Map<String, dynamic> data = await FB().getJson(path: dbpathFestival);
+      if (session.name == data['festival']) {
+        cnt += data['count'] as int;
+      }
+    }
+    Map tickets = await FB().getJson(path: "$sessionPath/Tickets");
+    cnt += tickets.length;
+    await FB().setJson(
+      path: dbpathFestival,
+      json: {"count": cnt, "festival": session.name},
+    );
 
     return sessionLock;
   }
