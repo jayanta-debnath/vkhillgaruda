@@ -22,9 +22,8 @@ class _FestivalRecordByYearState extends State<FestivalRecordByYear> {
   bool _isLoading = true;
   String _selectedYear = "";
 
-  final List<Map<String, dynamic>> _festivals = [];
-
   // lists
+  final List<Map<String, dynamic>> _festivals = [];
 
   // controllers, listeners and focus nodes
 
