@@ -1,8 +1,10 @@
 import json
+import os
 from pathlib import Path
 
 # config
 JSON_FILE = "/home/jayanta/Downloads/garuda-1ba07-default-rtdb-NityaSeva-export.json"
+rootdir = Path(__file__).resolve().parent.parent
 
 
 def main():
@@ -30,7 +32,9 @@ def main():
                     item = {"festival": session_name, "count": cnt}
                     final_dict[dat] = item
 
-    print(final_dict)
+    Path(f"{rootdir}/build").mkdir(parents=True, exist_ok=True)
+    with open(f"{rootdir}/build/festival_record.json", "w", encoding="utf-8") as file:
+        json.dump(final_dict, file, indent=2)
 
 
 if __name__ == "__main__":
