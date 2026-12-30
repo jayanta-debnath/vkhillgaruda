@@ -1,2 +1,3 @@
 packaging
 firebase-admin
+pandas

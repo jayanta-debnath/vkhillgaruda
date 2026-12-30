@@ -24,7 +24,7 @@ class _FestivalRecordByEventState extends State<FestivalRecordByEvent> {
 
   // lists
   final List<String> _festivalNames = [];
-  final Map<String, int> _ticketsSold = {}; // <yes, count>
+  final Map<String, int> _ticketsSold = {}; // <date, count>
 
   // controllers, listeners and focus nodes
 
@@ -165,57 +165,6 @@ class _FestivalRecordByEventState extends State<FestivalRecordByEvent> {
       _isLoading = true;
       _ticketsSold.clear();
     });
-
-    // this year
-    DateTime now = DateTime.now();
-    DateTime startOfYear = DateTime(now.year, 1, 1);
-    DateTime? end;
-    while (true) {
-      var recordsThisYear = await FB().getValuesByDateRange(
-          path: "${Const().dbrootGaruda}/NityaSeva",
-          startDate: startOfYear,
-          endDate: end ?? now);
-      if (recordsThisYear.isEmpty) {
-        // no records found for this year, break the loop
-        setState(() {});
-        break;
-      }
-
-      List<String> recordsThisYearKeys = recordsThisYear.keys.toList();
-      int dayCnt = 0;
-      for (var key in recordsThisYearKeys) {
-        var sessionsRaw = recordsThisYear[key];
-        var sessionsMap = Utils().convertRawToJson(sessionsRaw);
-        List<String> sessionsKeys = sessionsMap.keys.toList();
-
-        for (String sessionKey in sessionsKeys) {
-          var sessionMap = Utils().convertRawToJson(sessionsMap[sessionKey]);
-          Session sessionSettings = Utils()
-              .convertRawToDatatype(sessionMap['Settings'], Session.fromJson);
-          String year = DateFormat("yyyy").format(startOfYear);
-          if (sessionSettings.name == festivalName) {
-            setState(() {
-              if (_ticketsSold[year] == null) {
-                _ticketsSold[year] = sessionMap['Tickets'].length;
-                dayCnt = 1;
-              } else {
-                // rename the old key
-                _ticketsSold["$year-day$dayCnt"] = _ticketsSold[year]!;
-                _ticketsSold.remove(year);
-
-                // create new entry for another day
-                dayCnt++;
-                _ticketsSold["$year-day$dayCnt"] = sessionMap['Tickets'].length;
-              }
-            });
-          }
-        }
-      }
-
-      // rewind 1 year
-      startOfYear = DateTime(startOfYear.year - 1, 1, 1);
-      end = DateTime(startOfYear.year, 12, 31);
-    }
 
     setState(() {
       _isLoading = false;
