@@ -198,16 +198,20 @@ class _SangeetSevaState extends State<SangeetSeva> {
                                             "assets/images/SangeetSeva/AddEvent.png",
                                         halfWidth: true,
                                         text: "Add new concert",
-                                        onPressed: () {
-                                          // Navigator.push(
-                                          //   context,
-                                          //   MaterialPageRoute(
-                                          //     builder: (context) => ProfileList(
-                                          //       title: 'Performer Profiles',
-                                          //       icon: widget.splashImage,
-                                          //     ),
-                                          //   ),
-                                          // );
+                                        onPressed: () async {
+                                          if (context.mounted) {
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (context) =>
+                                                    ProfileList(
+                                                  title: 'Select performer',
+                                                  icon: widget.splashImage,
+                                                  addEvent: true,
+                                                ),
+                                              ),
+                                            );
+                                          }
                                         },
                                       ),
                                     ]),

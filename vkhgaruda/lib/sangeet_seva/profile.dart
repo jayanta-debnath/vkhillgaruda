@@ -16,12 +16,14 @@ class Profile extends StatefulWidget {
   final String? splashImage;
   final PerformerProfile
       profile; // this page is not expected to update profile info
+  final bool? addEvent;
 
   const Profile(
       {super.key,
       required this.title,
       this.splashImage,
-      required this.profile});
+      required this.profile,
+      this.addEvent});
 
   @override
   // ignore: library_private_types_in_public_api
@@ -79,6 +81,10 @@ class _ProfileState extends State<Profile> {
       // listen for database events
       _addListeners(dbpath);
     });
+
+    if (widget.addEvent == true) {
+      _onAddNewEvent();
+    }
 
     setState(() {
       _isLoading = false;

@@ -10,8 +10,9 @@ import 'package:vkhgaruda/sangeet_seva/datatypes.dart';
 class ProfileList extends StatefulWidget {
   final String title;
   final String? icon;
+  final bool? addEvent;
 
-  const ProfileList({super.key, required this.title, this.icon});
+  const ProfileList({super.key, required this.title, this.icon, this.addEvent});
 
   @override
   // ignore: library_private_types_in_public_api
@@ -80,6 +81,7 @@ class _ProfileListState extends State<ProfileList> {
                 builder: (context) => Profile(
                       title: "Performer profile",
                       profile: _performers[index],
+                      addEvent: widget.addEvent,
                     )));
       },
       leading: Padding(
