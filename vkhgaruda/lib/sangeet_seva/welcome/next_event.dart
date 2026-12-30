@@ -64,21 +64,23 @@ class NextEventState extends State<NextEvent> {
             endDate: DateTime(DateTime.now().year, DateTime.now().month + 2, 0))
         .then(
       (value) {
-        List listRaw = value as List;
-        if (listRaw.isNotEmpty) {
-          Map elem = listRaw[0] as Map;
-          _eventPath = elem['path'];
+        if (value != null) {
+          List listRaw = value as List;
+          if (listRaw.isNotEmpty) {
+            Map elem = listRaw[0] as Map;
+            _eventPath = elem['path'];
 
-          List<String> strings = _eventPath!.split('/');
-          String timStr = strings.last;
-          String datStr =
-              strings.length >= 2 ? strings[strings.length - 2] : '';
+            List<String> strings = _eventPath!.split('/');
+            String timStr = strings.last;
+            String datStr =
+                strings.length >= 2 ? strings[strings.length - 2] : '';
 
-          setState(() {
-            _eventDate =
-                DateFormat("EEE, d MMM, yyyy").format(DateTime.parse(datStr));
-            _eventTime = timStr.replaceFirst('_', ":");
-          });
+            setState(() {
+              _eventDate =
+                  DateFormat("EEE, d MMM, yyyy").format(DateTime.parse(datStr));
+              _eventTime = timStr.replaceFirst('_', ":");
+            });
+          }
         }
       },
     );
