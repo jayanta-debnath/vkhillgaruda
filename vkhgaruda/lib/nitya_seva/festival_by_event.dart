@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -24,7 +25,8 @@ class _FestivalRecordByEventState extends State<FestivalRecordByEvent> {
 
   // lists
   final List<String> _festivalNames = [];
-  final Map<String, int> _ticketsSold = {}; // <date, count>
+  final SplayTreeMap<String, int> _ticketsSold =
+      SplayTreeMap<String, int>(); // <date, count>
 
   // controllers, listeners and focus nodes
 
@@ -164,6 +166,19 @@ class _FestivalRecordByEventState extends State<FestivalRecordByEvent> {
     setState(() {
       _isLoading = true;
       _ticketsSold.clear();
+    });
+
+    await _lock.synchronized(() async {
+      Map<String, dynamic> festivalsJson = await FB()
+          .getJson(path: "${Const().dbrootGaruda}/NityaSeva/FestivalRecords");
+
+      for (var entry in festivalsJson.entries) {
+        Map<String, dynamic> data =
+            Map<String, dynamic>.from(entry.value as Map);
+        if (data['festival'] == festivalName) {
+          _ticketsSold[entry.key] = data['count'];
+        }
+      }
     });
 
     setState(() {
