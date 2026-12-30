@@ -17,7 +17,7 @@ class Const {
       "1:683499127522:android:7c0a5293ff4b19c8c014bb";
   final String fcmTopicSSCoordinators = "coordinators";
 
-  final int fbListenerDelay = 1; // seconds
+  final int fbListenerDelay = 2; // seconds
   final double toolbarIconSize = 32;
   final int morningCutoff = 14;
   final int eveningCutoff = 21;

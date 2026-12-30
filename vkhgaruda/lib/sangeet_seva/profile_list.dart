@@ -132,21 +132,7 @@ class _ProfileListState extends State<ProfileList> {
         Scaffold(
           appBar: AppBar(
             title: Text(widget.title),
-            actions: [
-              IconButton(
-                icon: Icon(Icons.add),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ProfileDetails(
-                        title: "Add new profile",
-                      ),
-                    ),
-                  );
-                },
-              )
-            ],
+            actions: [],
           ),
           body: RefreshIndicator(
               onRefresh: refresh,
@@ -179,6 +165,17 @@ class _ProfileListState extends State<ProfileList> {
                         // leave some space at bottom
                         SizedBox(height: 100),
                       ])))),
+          floatingActionButton: FloatingActionButton(
+            child: const Icon(Icons.add),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ProfileDetails(
+                  title: "Add new profile",
+                ),
+              ),
+            ),
+          ),
         ),
 
         // circular progress indicator

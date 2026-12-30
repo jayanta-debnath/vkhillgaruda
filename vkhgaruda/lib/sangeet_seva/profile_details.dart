@@ -739,17 +739,17 @@ class ProfileDetailsState extends State<ProfileDetails> {
 
   @override
   Widget build(BuildContext context) {
-    return _isLoading
-        ? Center(child: CircularProgressIndicator())
-        : ResponsiveScaffold(
-            title: widget.title,
-            toolbarActions: [
-              ResponsiveToolbarAction(
-                icon: Icon(Icons.save),
-                onPressed: () => _save(),
-              )
-            ],
-            body: SingleChildScrollView(
+    return ResponsiveScaffold(
+      title: widget.title,
+      toolbarActions: [
+        ResponsiveToolbarAction(
+          icon: Icon(Icons.save),
+          onPressed: () => _save(),
+        )
+      ],
+      body: _isLoading
+          ? Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
               child: Form(
                 key: _formKey,
                 child: Column(
@@ -981,6 +981,6 @@ class ProfileDetailsState extends State<ProfileDetails> {
                 ),
               ),
             ),
-          );
+    );
   }
 }

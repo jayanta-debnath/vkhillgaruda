@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:vkhgaruda/sangeet_seva/event_list.dart';
+import 'package:vkhgaruda/sangeet_seva/profile_list.dart';
 import 'package:vkhpackages/vkhpackages.dart';
 
 class EventListPage extends StatefulWidget {
@@ -104,6 +105,20 @@ class _EventListPageState extends State<EventListPage> {
               ),
             ),
           ),
+
+          // add button
+          floatingActionButton: FloatingActionButton(
+              child: Icon(Icons.add),
+              onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ProfileList(
+                        title: 'Select performer',
+                        icon: widget.splashImage,
+                        addEvent: true,
+                      ),
+                    ),
+                  )),
         ),
 
         // circular progress indicator

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:vkhgaruda/sangeet_seva/event_details.dart';
 import 'package:vkhgaruda/sangeet_seva/ssconst.dart';
@@ -53,7 +54,7 @@ class EventListState extends State<EventList> {
         widget.endDate ?? DateTime(_startDate.year, _startDate.month + 1, 0);
 
     FB().listenForChange(
-        "${Const().dbrootSangeetSeva}/EventsByMobile",
+        "${Const().dbrootSangeetSeva}/EventsByDate",
         FBCallbacks(
           // add
           add: (data) async {
