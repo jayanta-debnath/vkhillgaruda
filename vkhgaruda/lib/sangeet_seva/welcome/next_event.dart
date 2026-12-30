@@ -148,6 +148,6 @@ class NextEventState extends State<NextEvent> {
         ? Container()
         : TextButton(
             onPressed: () => _gotoEventDetails(),
-            child: Text("Next event: $_eventDate - $_eventTime"));
+            child: Text("Next concert: $_eventDate - $_eventTime"));
   }
 }

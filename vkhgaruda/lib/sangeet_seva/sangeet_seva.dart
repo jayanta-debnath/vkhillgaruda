@@ -197,7 +197,7 @@ class _SangeetSevaState extends State<SangeetSeva> {
                                         image:
                                             "assets/images/SangeetSeva/AddEvent.png",
                                         halfWidth: true,
-                                        text: "Add new event",
+                                        text: "Add new concert",
                                         onPressed: () {
                                           // Navigator.push(
                                           //   context,

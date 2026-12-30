@@ -53,7 +53,7 @@ class EventListState extends State<EventList> {
         widget.endDate ?? DateTime(_startDate.year, _startDate.month + 1, 0);
 
     FB().listenForChange(
-        "${Const().dbrootSangeetSeva}/EventsByDate",
+        "${Const().dbrootSangeetSeva}/EventsByMobile",
         FBCallbacks(
           // add
           add: (data) async {

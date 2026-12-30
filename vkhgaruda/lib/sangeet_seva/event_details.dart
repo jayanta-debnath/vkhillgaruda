@@ -456,7 +456,7 @@ class _EventDetailsState extends State<EventDetails> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Change event to $action"),
+                Text("Change concert to $action"),
                 SizedBox(height: 10),
                 Text("Remarks:",
                     style: Theme.of(context).textTheme.headlineSmall),
@@ -550,7 +550,7 @@ class _EventDetailsState extends State<EventDetails> {
 
     await Widgets().showResponsiveDialog(
       context: context,
-      title: "Add song for event",
+      title: "Add song for concert",
       child: Form(
         key: formKey,
         child: Padding(
@@ -1064,7 +1064,7 @@ class _EventDetailsState extends State<EventDetails> {
                                 child: _isAdmin
                                     ? Text(
                                         _songs.isEmpty
-                                            ? "Add song for event"
+                                            ? "Add song for concert"
                                             : "Add more songs",
                                       )
                                     : Container()),

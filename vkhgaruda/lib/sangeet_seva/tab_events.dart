@@ -189,7 +189,7 @@ class TabEventsState extends State<TabEvents> {
                           alignment: Alignment.center,
                           child: ElevatedButton(
                               onPressed: _onAddNewEvent,
-                              child: Text("+ Add new event")),
+                              child: Text("+ Add new concert")),
                         );
                       }
 

@@ -32,12 +32,13 @@ class _ProfileState extends State<Profile> {
   // scalars
   final Lock _lock = Lock();
   bool _isLoading = true;
-  final GlobalKey<EventListState> _keyEventList = GlobalKey<EventListState>();
+  bool _isAdmin = false;
 
   // lists
 
   // controllers, listeners and focus nodes
   List<StreamSubscription<DatabaseEvent>> _listeners = [];
+  final GlobalKey<EventListState> _keyEventList = GlobalKey<EventListState>();
 
   @override
   initState() {
@@ -66,6 +67,7 @@ class _ProfileState extends State<Profile> {
     });
 
     // access control
+    _isAdmin = await Utils().isAdmin();
 
     await _lock.synchronized(() async {
       // your code here
@@ -256,8 +258,10 @@ class _ProfileState extends State<Profile> {
           ],
 
           // floating action button
-          floatingActionButton: FloatingActionButton(
-              onPressed: _onAddNewEvent, child: Icon(Icons.add)),
+          floatingActionButton: _isAdmin
+              ? FloatingActionButton(
+                  onPressed: _onAddNewEvent, child: Icon(Icons.add))
+              : null,
 
           // body
           body: RefreshIndicator(
