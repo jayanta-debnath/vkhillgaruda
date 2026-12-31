@@ -35,6 +35,7 @@ class EventListState extends State<EventList> {
   DateTime _startDate = DateTime(DateTime.now().year, DateTime.now().month, 1);
   late DateTime _endDate;
   bool _hidePastEvents = true;
+  int _cntEvents = 0;
 
   // lists
   final List<EventRecord> _events = [];
@@ -190,6 +191,7 @@ class EventListState extends State<EventList> {
         kvs = await FB().getJsonByDateRange(
             path: dbpath, startDate: _startDate, endDate: _endDate);
       }
+      _cntEvents = kvs.length;
 
       if (kvs.isNotEmpty) {
         for (var kv in kvs.entries) {
@@ -202,6 +204,7 @@ class EventListState extends State<EventList> {
                   EventRecord event = Utils()
                       .convertRawToDatatype(eventRaw, EventRecord.fromJson);
                   setState(() {
+                    _cntEvents--;
                     _events.add(event);
                     // sort events by date
                     _events.sort((a, b) {
@@ -397,7 +400,7 @@ class EventListState extends State<EventList> {
             ]),
 
             // loading
-            if (_isLoading) Center(child: CircularProgressIndicator()),
+            if (_cntEvents > 0) Center(child: CircularProgressIndicator()),
 
             // empty message
             if (_events.isEmpty)
