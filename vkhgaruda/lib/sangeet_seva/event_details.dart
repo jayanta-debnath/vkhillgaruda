@@ -2,7 +2,9 @@ import 'dart:async';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:vkhgaruda/sangeet_seva/profile.dart';
+import 'package:vkhgaruda/sangeet_seva/profile_details.dart';
 import 'package:vkhgaruda/sangeet_seva/slot_selection.dart';
 import 'package:vkhgaruda/sangeet_seva/ssconst.dart';
 import 'package:vkhpackages/vkhpackages.dart';
@@ -205,6 +207,105 @@ class _EventDetailsState extends State<EventDetails> {
         getListeners: (listeners) {
           _listeners = listeners;
         },
+      ),
+    );
+  }
+
+  Widget _createEventRequesterTile(BuildContext context) {
+    return Widgets().createTopLevelCard(
+      title: "Event requester",
+      context: context,
+      child: Column(
+        children: [
+          ListTileCompact(
+            leading: (widget.profile.profilePicUrl == null ||
+                    widget.profile.profilePicUrl!.isEmpty)
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(right: 4.0),
+                    child: CircleAvatar(
+                      radius: 30,
+                      backgroundImage:
+                          NetworkImage(widget.profile.profilePicUrl!),
+                      backgroundColor: Colors.grey[300],
+                    ),
+                  ),
+            title: Text(widget.profile.name),
+            subtitle:
+                Text("ID: ${widget.profile.id.toString().padLeft(4, '0')}"),
+            infotext: Widgets().createResponsiveRow(
+                context,
+                List.generate(widget.profile.exps.length, (i) {
+                  bool putSeparator = (i < widget.profile.exps.length - 1);
+                  return Text(
+                      "${widget.profile.exps[i].subcategory}: ${widget.profile.exps[i].yrs} yrs${putSeparator ? ',' : ''}");
+                })),
+            trailing: Row(
+              children: [
+                // call button
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: InkWell(
+                    onTap: () {
+                      launchUrl(
+                        Uri(scheme: 'tel', path: widget.profile.mobile),
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
+                    child: Column(
+                      children: [
+                        Icon(Icons.phone),
+                        Text(
+                          "Call",
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall!
+                              .copyWith(color: Theme.of(context).primaryColor),
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+
+                // message button
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: InkWell(
+                    onTap: () {
+                      Utils().sendWhatsAppOrMessage(widget.profile.mobile, "");
+                    },
+                    child: Column(
+                      children: [
+                        Icon(Icons.message),
+                        Text(
+                          "Message",
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall!
+                              .copyWith(color: Theme.of(context).primaryColor),
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // view details
+          TextButton(
+            child: Text("View full details"),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ProfileDetails(
+                  title: widget.profile.name,
+                  oldUserDetails: widget.profile,
+                ),
+              ),
+            ),
+          )
+        ],
       ),
     );
   }
@@ -971,41 +1072,7 @@ class _EventDetailsState extends State<EventDetails> {
 
                     // event requester
                     if (_mainPerformer != null)
-                      Widgets().createTopLevelCard(
-                        context: context,
-                        title: "Concert requester",
-                        child: ListTileCompact(
-                            leading: CircleAvatar(
-                              backgroundImage:
-                                  _mainPerformer!.profilePicUrl!.isEmpty
-                                      ? null
-                                      : NetworkImage(
-                                          _mainPerformer!.profilePicUrl ?? "",
-                                        ),
-                            ),
-                            title: Text(
-                              "${_mainPerformer!.salutation == "Others" ? "" : _mainPerformer!.salutation} ${_mainPerformer!.name}",
-                            ),
-                            subtitle: Widgets().createResponsiveRow(context, [
-                              Icon(Icons.phone, size: 16),
-                              Text(_mainPerformer!.mobile),
-                              SizedBox(width: 4),
-                              Icon(Icons.workspace_premium, size: 16),
-                              Text(_mainPerformer!.credentials),
-                            ]),
-                            onTap: () {
-                              if (_mainPerformer != null) {
-                                Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (context) => Profile(
-                                              title: _mainPerformer?.name ??
-                                                  " Performer Profile",
-                                              profile: _mainPerformer!,
-                                            )));
-                              }
-                            }),
-                      ),
+                      _createEventRequesterTile(context),
 
                     // Performers
                     Widgets().createTopLevelCard(
