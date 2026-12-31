@@ -35,7 +35,7 @@ class ProfileDetailsState extends State<ProfileDetails> {
   final Lock _lock = Lock();
   final double _imagesize = 200;
   bool _isLoading = true;
-  bool _isAudioUpoading = false;
+  bool _isSecondaryLoading = false;
   String _profilePicUrl = '';
   late String _salutation;
   bool _isAdmin = false;
@@ -137,16 +137,11 @@ class ProfileDetailsState extends State<ProfileDetails> {
       return;
     }
 
-    // no abrupt returns after this point
-    if (mounted) {
-      setState(() {
-        _isLoading = true;
-      });
-    }
-
     // Convert name to title case
     String name = _nameController.text;
     setState(() {
+      _isSecondaryLoading = true;
+
       _nameController.text = name.split(' ').map((word) {
         if (word.isEmpty) return word;
         return word[0].toUpperCase() + word.substring(1).toLowerCase();
@@ -206,7 +201,7 @@ class ProfileDetailsState extends State<ProfileDetails> {
     Toaster().info("Profile saved");
     if (mounted) {
       setState(() {
-        _isLoading = false;
+        _isSecondaryLoading = false;
       });
 
       if (goback) {
@@ -234,7 +229,7 @@ class ProfileDetailsState extends State<ProfileDetails> {
 
               // Browse button
               SizedBox(width: 10),
-              if (title == "No files selected" && _isAudioUpoading == false)
+              if (title == "No files selected" && _isSecondaryLoading == false)
                 OutlinedButton(
                   child: Text("Browse"),
                   onPressed: () async {
@@ -246,7 +241,7 @@ class ProfileDetailsState extends State<ProfileDetails> {
 
                     // upload to firestore
                     setState(() {
-                      _isAudioUpoading = true;
+                      _isSecondaryLoading = true;
                     });
                     UserBasics? basics = Utils().getUserBasics();
                     if (basics == null) {
@@ -274,7 +269,7 @@ class ProfileDetailsState extends State<ProfileDetails> {
                             _audioClips.add("");
                           }
 
-                          _isAudioUpoading = false;
+                          _isSecondaryLoading = false;
                         });
                       }
                     } else {
@@ -286,11 +281,6 @@ class ProfileDetailsState extends State<ProfileDetails> {
                     }
                   },
                 ),
-
-              // spinner
-              if (_isAudioUpoading == true)
-                SizedBox(
-                    width: 20, height: 20, child: CircularProgressIndicator()),
 
               // play button
               if (title != "No files selected")
@@ -741,10 +731,22 @@ class ProfileDetailsState extends State<ProfileDetails> {
     return ResponsiveScaffold(
       title: widget.title,
       toolbarActions: [
+        // spinner
+        if (_isSecondaryLoading)
+          ResponsiveToolbarAction(
+            icon: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                )),
+          ),
+
+        // save  button
         ResponsiveToolbarAction(
           icon: Icon(Icons.save),
           onPressed: () => _save(goback: false),
-        )
+        ),
       ],
       body: _isLoading
           ? Center(child: CircularProgressIndicator())
