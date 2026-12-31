@@ -297,8 +297,17 @@ class EventListState extends State<EventList> {
               )
             ],
           ),
-          onTap: () {
-            if (widget.profile != null) {
+          onTap: () async {
+            PerformerProfile? profileLocal;
+            if (widget.profile == null) {
+              String mobile = _events[index].eventRequesterMobile;
+              String dbpath = "${Const().dbrootSangeetSeva}/Users/$mobile";
+              var profileRaw = await FB().getValue(path: dbpath);
+              profileLocal = Utils()
+                  .convertRawToDatatype(profileRaw, PerformerProfile.fromJson);
+            }
+
+            if (mounted) {
               Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -307,7 +316,7 @@ class EventListState extends State<EventList> {
                           eventStart: _events[index].eventStart,
                           eventEnd: _events[index].eventEnd,
                           doubleBack: false,
-                          profile: widget.profile!)));
+                          profile: widget.profile ?? profileLocal!)));
             }
           }),
     );
@@ -360,8 +369,7 @@ class EventListState extends State<EventList> {
                         .getPerformerProfile(
                             _events[index].eventRequesterMobile);
 
-                    if (profile != null) {
-                      // ignore: use_build_context_synchronously
+                    if (profile != null && context.mounted) {
                       Navigator.push(context,
                           MaterialPageRoute(builder: (context) {
                         return EventDetails(
