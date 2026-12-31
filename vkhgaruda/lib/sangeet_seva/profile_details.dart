@@ -39,7 +39,6 @@ class ProfileDetailsState extends State<ProfileDetails> {
   late String _salutation;
   bool _isAdmin = false;
   PerformerProfile? _profile;
-  bool _isDirty = false;
 
   // lists
   List<SangeetExp> _exp = [];
@@ -131,11 +130,6 @@ class ProfileDetailsState extends State<ProfileDetails> {
   }
 
   Future<void> _save({bool goback = true}) async {
-    // check dirty state
-    if (!_isDirty) {
-      return;
-    }
-
     // validation of form
     if (_formKey.currentState != null && !_formKey.currentState!.validate()) {
       Toaster().error('There are errors in the form');
@@ -208,7 +202,6 @@ class ProfileDetailsState extends State<ProfileDetails> {
     }
 
     // prepare for return
-    _isDirty = false;
     Toaster().info("Profile saved");
     if (mounted) {
       setState(() {
@@ -350,7 +343,7 @@ class ProfileDetailsState extends State<ProfileDetails> {
         onPressed: () async {
           Widgets().showConfirmDialog(
             context,
-            "Are you sure to delete?",
+            "Are you sure to delete Sadhana details?",
             "Delete",
             () async {
               setState(() {
@@ -716,10 +709,10 @@ class ProfileDetailsState extends State<ProfileDetails> {
             // clear all local controllers and focus nodes
 
             // close the dialog
-            if (widget.oldUserDetails != null) {
-              await _save(goback: false);
+            await _save(goback: false);
+            if (context.mounted) {
+              Navigator.of(context).pop();
             }
-            Navigator.of(context).pop();
           },
         ),
       ],
@@ -744,7 +737,7 @@ class ProfileDetailsState extends State<ProfileDetails> {
       toolbarActions: [
         ResponsiveToolbarAction(
           icon: Icon(Icons.save),
-          onPressed: () => _save(),
+          onPressed: () => _save(goback: false),
         )
       ],
       body: _isLoading
@@ -807,7 +800,6 @@ class ProfileDetailsState extends State<ProfileDetails> {
                                 child: DropdownButton<String>(
                                   value: _salutation,
                                   onChanged: (String? newValue) {
-                                    _isDirty = true;
                                     setState(() {
                                       _salutation = newValue!;
                                     });
@@ -832,7 +824,6 @@ class ProfileDetailsState extends State<ProfileDetails> {
                               decoration: const InputDecoration(
                                 labelText: 'Full name',
                               ),
-                              onChanged: (value) => _isDirty = true,
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
                                   return 'Name cannot be empty';
@@ -856,7 +847,6 @@ class ProfileDetailsState extends State<ProfileDetails> {
                                 ),
                               ),
                               keyboardType: TextInputType.phone,
-                              onChanged: (value) => _isDirty = true,
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
                                   return 'Mobile number cannot be empty';
@@ -875,7 +865,6 @@ class ProfileDetailsState extends State<ProfileDetails> {
                                 labelText: 'Sangeet academic details',
                                 hintText: "e.g. MA in music",
                               ),
-                              onChanged: (value) => _isDirty = true,
                               validator: (value) {
                                 // if (value == null || value.isEmpty) {
                                 //   return 'Field cannot be empty';

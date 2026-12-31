@@ -49,11 +49,7 @@ class _DateHeaderDateState extends State<DateHeaderMonth> {
               ),
             ),
             onPressed: () {
-              final newMonth = DateTime(
-                _month.year,
-                _month.month - 1,
-                _month.day,
-              );
+              final newMonth = DateTime(_month.year, _month.month - 1, 1);
               setState(() {
                 _month = newMonth;
               });
