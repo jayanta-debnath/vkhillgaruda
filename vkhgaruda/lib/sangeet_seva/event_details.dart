@@ -3,7 +3,6 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:vkhgaruda/sangeet_seva/profile.dart';
 import 'package:vkhgaruda/sangeet_seva/profile_details.dart';
 import 'package:vkhgaruda/sangeet_seva/slot_selection.dart';
 import 'package:vkhgaruda/sangeet_seva/ssconst.dart';
@@ -463,13 +462,29 @@ class _EventDetailsState extends State<EventDetails> {
       json: performanceRequest.toJson(),
     )
         .then(
-      (value) {
-        FB().addToList(
-            listpath: "${Const().dbrootSangeetSeva}/EventsByDate/$dbdate",
-            data: {
-              "path":
-                  "${Const().dbrootSangeetSeva}/EventsByMobile/$mobile/$dbdate/$slotName"
-            });
+      (value) async {
+        List<dynamic> listRaw = await FB()
+            .getList(path: "${Const().dbrootSangeetSeva}/EventsByDate/$dbdate");
+        bool exists = false;
+        String pathVal =
+            "${Const().dbrootSangeetSeva}/EventsByMobile/$mobile/$dbdate/$slotName";
+        for (var itemRaw in listRaw) {
+          Map<String, dynamic> itemJson =
+              Map<String, dynamic>.from(itemRaw as Map);
+          if (itemJson['path'] == pathVal) {
+            exists = true;
+            break;
+          }
+        }
+
+        if (!exists) {
+          FB().addToList(
+              listpath: "${Const().dbrootSangeetSeva}/EventsByDate/$dbdate",
+              data: {
+                "path":
+                    "${Const().dbrootSangeetSeva}/EventsByMobile/$mobile/$dbdate/$slotName"
+              });
+        }
       },
     );
 
