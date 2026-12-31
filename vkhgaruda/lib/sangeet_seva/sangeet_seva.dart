@@ -139,7 +139,7 @@ class _SangeetSevaState extends State<SangeetSeva> {
                                           context: context,
                                           image:
                                               "assets/images/SangeetSeva/AddRequest.png",
-                                          text: "Add new profile",
+                                          text: "Add new performer",
                                           halfWidth: true,
                                           onPressed: () {
                                             Navigator.push(
@@ -147,7 +147,7 @@ class _SangeetSevaState extends State<SangeetSeva> {
                                               MaterialPageRoute(
                                                 builder: (context) =>
                                                     ProfileDetails(
-                                                  title: "Add new profile",
+                                                  title: "Add new performer",
                                                 ),
                                               ),
                                             );
@@ -163,7 +163,7 @@ class _SangeetSevaState extends State<SangeetSeva> {
                                         context: context,
                                         image:
                                             "assets/images/SangeetSeva/ViewProfiles.png",
-                                        text: "View all profiles",
+                                        text: "View all performers",
                                         halfWidth: true,
                                         onPressed: () {
                                           Navigator.push(
