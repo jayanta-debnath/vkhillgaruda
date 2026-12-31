@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:vkhgaruda/sangeet_seva/event_details.dart';
 import 'package:vkhgaruda/sangeet_seva/ssconst.dart';
@@ -345,7 +344,7 @@ class EventListState extends State<EventList> {
             SizedBox(
               height: 8,
             ),
-            if (!_hidePastEvents)
+            if (!_hidePastEvents && widget.eventLstType == "ByDate")
               DateHeaderMonth(onMonthChanged: _onMonthChange),
 
             // list of events
