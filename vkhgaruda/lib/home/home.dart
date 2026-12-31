@@ -186,16 +186,18 @@ class _HomePageState extends State<HomePage> {
                                     bool perm = await Utils()
                                         .checkPermission("Sangeet Seva");
                                     if (perm) {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                            builder: (context) =>
-                                                const SangeetSeva(
-                                                  title: "Sangeet Seva",
-                                                  splashImage:
-                                                      'assets/images/Logo/SangeetSeva.png',
-                                                )),
-                                      );
+                                      if (context.mounted) {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                              builder: (context) =>
+                                                  const SangeetSeva(
+                                                    title: "Sangeet Seva",
+                                                    splashImage:
+                                                        'assets/images/Logo/SangeetSeva.png',
+                                                  )),
+                                        );
+                                      }
                                     } else {
                                       Toaster().error("Access Denied");
                                     }

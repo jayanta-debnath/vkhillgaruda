@@ -303,7 +303,10 @@ class _ProfileState extends State<Profile> {
             ),
           ),
         ),
-        if (_isLoading) LoadingOverlay(image: widget.splashImage),
+        if (_isLoading)
+          LoadingOverlay(
+              image:
+                  widget.splashImage ?? 'assets/images/Logo/SangeetSeva.png'),
       ],
     );
   }
