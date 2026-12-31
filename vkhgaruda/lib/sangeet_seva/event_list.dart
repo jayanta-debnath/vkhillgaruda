@@ -279,17 +279,17 @@ class EventListState extends State<EventList> {
       context: context,
       child: ListTileCompact(
           // title
-          title: Text("Concert with $concertType"),
+          title: widget.profile == null
+              ? Text(_events[index].eventRequesterName)
+              : null,
 
           // subtitle
           subtitle: Text(
-            DateFormat("EEE, dd MMM yyyy").format(_events[index].date),
+            "${DateFormat("EEE, dd MMM yyyy").format(_events[index].date)} - ${DateFormat("HH:mm").format(_events[index].eventStart)} to ${DateFormat("HH:mm").format(_events[index].eventEnd)}",
           ),
 
           // info text
-          infotext: Text(
-            "${DateFormat("HH:mm").format(_events[index].eventStart)} to ${DateFormat("HH:mm").format(_events[index].eventEnd)}",
-          ),
+          infotext: Text("Concert with $concertType"),
 
           // status
           trailing: Column(

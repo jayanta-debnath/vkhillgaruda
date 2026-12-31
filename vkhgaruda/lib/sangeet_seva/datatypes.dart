@@ -3,6 +3,7 @@ class EventRecord {
   DateTime eventStart;
   DateTime eventEnd;
   final String eventRequesterMobile;
+  final String eventRequesterName;
   final List<PerformerProfileMini> performers;
   final int guests;
   final List<String> songs;
@@ -15,6 +16,7 @@ class EventRecord {
     required this.eventStart,
     required this.eventEnd,
     required this.eventRequesterMobile,
+    required this.eventRequesterName,
     required this.performers,
     required this.guests,
     required this.songs,
@@ -27,6 +29,7 @@ class EventRecord {
     return EventRecord(
       date: DateTime.parse((json['date'] ?? json['eventStart']) as String),
       eventRequesterMobile: json['mainPerformer'] as String,
+      eventRequesterName: json['mainPerformerName'] as String,
       notePerformer:
           json['notePerformer'] == null ? "" : json['notePerformer'] as String,
       noteTemple: json['noteTemple'] as String,
@@ -57,6 +60,7 @@ class EventRecord {
       'eventStart': eventStart.toIso8601String(),
       'eventEnd': eventEnd.toIso8601String(),
       'mainPerformer': eventRequesterMobile,
+      'mainPerformerName': eventRequesterName,
       'performers': performers.map((e) => e.toJson()).toList(),
       'guests': guests,
       'songs': songs,

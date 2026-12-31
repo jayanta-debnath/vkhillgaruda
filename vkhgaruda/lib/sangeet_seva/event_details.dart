@@ -442,6 +442,7 @@ class _EventDetailsState extends State<EventDetails> {
       eventStart: _eventStart!,
       eventEnd: _eventEnd!,
       eventRequesterMobile: _mainPerformer!.mobile,
+      eventRequesterName: _mainPerformer!.name,
       performers: _performers,
       guests: _guests,
       songs: _songs,
