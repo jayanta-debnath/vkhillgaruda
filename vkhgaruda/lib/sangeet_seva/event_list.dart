@@ -278,13 +278,20 @@ class EventListState extends State<EventList> {
     return Widgets().createTopLevelCard(
       context: context,
       child: ListTileCompact(
+          // title
           title: Text("Concert with $concertType"),
+
+          // subtitle
           subtitle: Text(
             DateFormat("EEE, dd MMM yyyy").format(_events[index].date),
           ),
+
+          // info text
           infotext: Text(
             "${DateFormat("HH:mm").format(_events[index].eventStart)} to ${DateFormat("HH:mm").format(_events[index].eventEnd)}",
           ),
+
+          // status
           trailing: Column(
             children: [
               icon,
@@ -297,6 +304,8 @@ class EventListState extends State<EventList> {
               )
             ],
           ),
+
+          // actions
           onTap: () async {
             PerformerProfile? profileLocal;
             if (widget.profile == null) {

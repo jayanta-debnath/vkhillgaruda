@@ -396,11 +396,12 @@ class _EventDetailsState extends State<EventDetails> {
                 onPressed: (String action) async {
                   switch (action) {
                     case "Edit":
-                      await _showAddPerformerDialog(
+                      if (await _showAddPerformerDialog(
                         context: context,
                         oldUser: member,
-                      );
-                      _onSubmit();
+                      )) {
+                        _onSubmit();
+                      }
 
                       break;
                     case "Remove":
@@ -743,7 +744,7 @@ class _EventDetailsState extends State<EventDetails> {
     );
   }
 
-  Future<void> _showAddPerformerDialog({
+  Future<bool> _showAddPerformerDialog({
     required BuildContext context,
     PerformerProfileMini? oldUser,
   }) async {
@@ -769,7 +770,7 @@ class _EventDetailsState extends State<EventDetails> {
     });
 
     int salutationFlex = 4;
-    await Widgets().showResponsiveDialog(
+    final result = await Widgets().showResponsiveDialog(
       context: context,
       title: oldUser == null ? "Add performer" : "Edit performer",
       child: Form(
@@ -919,13 +920,14 @@ class _EventDetailsState extends State<EventDetails> {
         ),
       ),
       actions: [
+        // add button
         ElevatedButton(
           onPressed: () {
             if (!formKey.currentState!.validate()) {
               return;
             }
 
-            Navigator.pop(context);
+            Navigator.pop(context, true);
 
             PerformerProfileMini user = PerformerProfileMini(
               salutation: salutation,
@@ -945,11 +947,14 @@ class _EventDetailsState extends State<EventDetails> {
                 }
               }
             });
+
+            _onSubmit();
           },
           child: Text(oldUser == null ? "Add" : "Update"),
         ),
       ],
     );
+    return result == true;
   }
 
   Future<void> _showSlotSelectionDialog(BuildContext context) {
@@ -1092,12 +1097,9 @@ class _EventDetailsState extends State<EventDetails> {
                           if (widget.readOnly == null ||
                               widget.readOnly == false)
                             TextButton(
-                                onPressed: () async {
-                                  await _showAddPerformerDialog(
-                                      context: context);
-
-                                  _onSubmit();
-                                },
+                                onPressed: () => _showAddPerformerDialog(
+                                      context: context,
+                                    ),
                                 child: _isAdmin
                                     ? Text(
                                         _performers.isEmpty
