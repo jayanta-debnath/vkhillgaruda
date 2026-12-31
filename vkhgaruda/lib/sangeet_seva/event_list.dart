@@ -191,7 +191,10 @@ class EventListState extends State<EventList> {
         kvs = await FB().getJsonByDateRange(
             path: dbpath, startDate: _startDate, endDate: _endDate);
       }
-      _cntEvents = kvs.length;
+
+      setState(() {
+        _cntEvents = kvs.length;
+      });
 
       if (kvs.isNotEmpty) {
         for (var kv in kvs.entries) {
