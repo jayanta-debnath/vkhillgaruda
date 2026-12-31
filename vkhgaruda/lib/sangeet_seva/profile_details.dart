@@ -35,6 +35,7 @@ class ProfileDetailsState extends State<ProfileDetails> {
   final Lock _lock = Lock();
   final double _imagesize = 200;
   bool _isLoading = true;
+  bool _isAudioUpoading = false;
   String _profilePicUrl = '';
   late String _salutation;
   bool _isAdmin = false;
@@ -233,7 +234,7 @@ class ProfileDetailsState extends State<ProfileDetails> {
 
               // Browse button
               SizedBox(width: 10),
-              if (title == "No files selected")
+              if (title == "No files selected" && _isAudioUpoading == false)
                 OutlinedButton(
                   child: Text("Browse"),
                   onPressed: () async {
@@ -245,7 +246,7 @@ class ProfileDetailsState extends State<ProfileDetails> {
 
                     // upload to firestore
                     setState(() {
-                      _isLoading = true;
+                      _isAudioUpoading = true;
                     });
                     UserBasics? basics = Utils().getUserBasics();
                     if (basics == null) {
@@ -273,7 +274,7 @@ class ProfileDetailsState extends State<ProfileDetails> {
                             _audioClips.add("");
                           }
 
-                          _isLoading = false;
+                          _isAudioUpoading = false;
                         });
                       }
                     } else {
@@ -285,6 +286,11 @@ class ProfileDetailsState extends State<ProfileDetails> {
                     }
                   },
                 ),
+
+              // spinner
+              if (_isAudioUpoading == true)
+                SizedBox(
+                    width: 20, height: 20, child: CircularProgressIndicator()),
 
               // play button
               if (title != "No files selected")
