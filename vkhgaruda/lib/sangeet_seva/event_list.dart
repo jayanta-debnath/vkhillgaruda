@@ -469,7 +469,7 @@ class EventListState extends State<EventList> {
                       });
                     },
                     icon: Icon(_expandFilters
-                        ? Icons.filter_alt_outlined
+                        ? Icons.filter_alt_off
                         : Icons.filter_alt)),
                 subtitle: Widgets().createResponsiveRow(context, [
                   // date range filter

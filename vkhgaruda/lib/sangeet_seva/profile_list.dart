@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:vkhgaruda/sangeet_seva/profile.dart';
@@ -33,10 +34,15 @@ class _ProfileListState extends State<ProfileList> {
   // controllers, listeners and focus nodes
   final GlobalKey<RadioRowState> _keyRadioRowPerformerType =
       GlobalKey<RadioRowState>();
+  List<StreamSubscription<DatabaseEvent>> _listeners = [];
 
   @override
   initState() {
     super.initState();
+
+    // listen for database events
+    String dbpath = "${Const().dbrootSangeetSeva}/Users";
+    _addListeners(dbpath);
 
     refresh();
   }
@@ -48,6 +54,10 @@ class _ProfileListState extends State<ProfileList> {
     _performersAll.clear();
 
     // clear all controllers and focus nodes
+    // dispose listeners
+    for (var listener in _listeners) {
+      listener.cancel();
+    }
 
     super.dispose();
   }
@@ -69,14 +79,77 @@ class _ProfileListState extends State<ProfileList> {
       for (var userRaw in usersRawList) {
         Map<String, dynamic> userJson = Map<String, dynamic>.from(userRaw);
         PerformerProfile user = PerformerProfile.fromJson(userJson);
-        _performers.add(user);
+
+        _performersAll.add(user);
+
+        // apply filters
+        if (_filterPerformerType == "All") {
+          _performers.add(user);
+        } else {
+          for (SangeetExp exp in user.exps) {
+            if (exp.category == _filterPerformerType) {
+              _performers.add(user);
+              break;
+            }
+          }
+        }
       }
-      _performersAll.addAll(_performers);
     });
 
     setState(() {
       _isLoading = false;
     });
+  }
+
+  void _addData(Map data) {
+    PerformerProfile user =
+        Utils().convertRawToDatatype(data, PerformerProfile.fromJson);
+
+    setState(() {
+      _performersAll.add(user);
+
+      // apply filters
+      if (_filterPerformerType == "All") {
+        _performers.add(user);
+      } else {
+        for (SangeetExp exp in user.exps) {
+          if (exp.category == _filterPerformerType) {
+            _performers.add(user);
+            break;
+          }
+        }
+      }
+    });
+  }
+
+  void _addListeners(String dbpath) {
+    for (var listener in _listeners) {
+      listener.cancel();
+    }
+    FB().listenForChange(
+      dbpath,
+      FBCallbacks(
+        // add
+        add: (data) {
+          _addData(data);
+        },
+
+        // edit
+        edit: () {
+          refresh();
+        },
+
+        // delete
+        delete: (data) async {
+          _deleteData(data);
+        },
+
+        // get listeners
+        getListeners: (listeners) {
+          _listeners = listeners;
+        },
+      ),
+    );
   }
 
   Widget _createFilterChip(
@@ -142,9 +215,11 @@ class _ProfileListState extends State<ProfileList> {
                       });
                     },
                     icon: Icon(_expandFilters
-                        ? Icons.filter_alt_outlined
+                        ? Icons.filter_alt_off
                         : Icons.filter_alt)),
                 subtitle: Widgets().createResponsiveRow(context, [
+                  if (_filterPerformerType == "All") Text("None"),
+
                   // performer type
                   if (_filterPerformerType != "All")
                     _createFilterChip(
@@ -165,8 +240,6 @@ class _ProfileListState extends State<ProfileList> {
               Column(
                 children: [
                   Divider(),
-
-                  // status
                   SizedBox(
                     height: 8,
                   ),
@@ -177,7 +250,7 @@ class _ProfileListState extends State<ProfileList> {
                         flex: 8,
                         child: RadioRow(
                             key: _keyRadioRowPerformerType,
-                            items: ["All", "Vocal", "Intrument"],
+                            items: ["All", "Vocal", "Instrumental"],
                             compact: true,
                             selectedIndex: _filterPerformerType == "All"
                                 ? 0
@@ -191,7 +264,6 @@ class _ProfileListState extends State<ProfileList> {
                                   _performers.addAll(_performersAll);
                                 });
                               } else if (value == "Vocal") {
-                                // filter the list
                                 setState(() {
                                   _filterPerformerType = "Vocal";
                                   _performers = _performersAll.where((p) {
@@ -202,7 +274,6 @@ class _ProfileListState extends State<ProfileList> {
                                   }).toList();
                                 });
                               } else if (value == "Instrumental") {
-                                // filter the list
                                 setState(() {
                                   _filterPerformerType = "Instrumental";
                                   _performers = _performersAll.where((p) {
@@ -254,31 +325,46 @@ class _ProfileListState extends State<ProfileList> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.phone,
-                  size: 16,
-                ),
-                SizedBox(width: 5),
-                Text(member.mobile),
-              ],
-            ),
+            // exp
+            if (member.exps.isNotEmpty)
+              Row(
+                children: [
+                  Icon(
+                    Icons.phone,
+                    size: 16,
+                  ),
+                  SizedBox(width: 5),
+                  Text(member.exps[0].category),
+                ],
+              ),
+
+            // credentials
             SizedBox(width: 10),
-            Row(
-              children: [
-                Icon(
-                  Icons.workspace_premium,
-                  size: 16,
-                ),
-                SizedBox(width: 5),
-                Text(member.credentials),
-              ],
-            ),
+            if (member.credentials.isNotEmpty)
+              Row(
+                children: [
+                  Icon(
+                    Icons.workspace_premium,
+                    size: 16,
+                  ),
+                  SizedBox(width: 5),
+                  Text(member.credentials),
+                ],
+              ),
           ],
         ),
       ),
     );
+  }
+
+  void _deleteData(Map data) {
+    PerformerProfile user =
+        Utils().convertRawToDatatype(data, PerformerProfile.fromJson);
+
+    setState(() {
+      _performers.removeWhere((p) => user.id == p.id);
+      _performersAll.removeWhere((p) => user.id == p.id);
+    });
   }
 
   @override
