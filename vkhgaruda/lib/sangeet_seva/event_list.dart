@@ -387,6 +387,12 @@ class EventListState extends State<EventList> {
               String mobile = _events[index].eventRequesterMobile;
               String dbpath = "${Const().dbrootSangeetSeva}/Users/$mobile";
               var profileRaw = await FB().getValue(path: dbpath);
+
+              if (profileRaw == null) {
+                Toaster().error("Performer profile not found");
+                return;
+              }
+
               profileLocal = Utils()
                   .convertRawToDatatype(profileRaw, PerformerProfile.fromJson);
             }
