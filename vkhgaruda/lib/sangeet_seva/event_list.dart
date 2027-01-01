@@ -32,6 +32,7 @@ class EventListState extends State<EventList> {
   // scalars
   bool _isLoading = false;
   DateTime _lastCallbackInvoked = DateTime.now();
+  DateTime _lastCallbackInvoked2 = DateTime.now();
   DateTime _startDate = DateTime(DateTime.now().year, DateTime.now().month, 1);
   late DateTime _endDate;
   bool _hidePastEvents = true;
@@ -44,6 +45,7 @@ class EventListState extends State<EventList> {
   final List<EventRecord> _eventsAll = [];
   final Map<String, PerformerProfile> _mainPerformers = {};
   List<StreamSubscription<DatabaseEvent>> _listeners = [];
+  List<StreamSubscription<DatabaseEvent>> _listeners2 = [];
 
   // controllers, listeners and focus nodes
   final GlobalKey<RadioRowState> _keyRadioRowDataRange =
@@ -108,6 +110,45 @@ class EventListState extends State<EventList> {
               // assuming only one data is received
 
               setState(() {});
+            }
+          },
+
+          // get listeners
+          getListeners: (listeners) {
+            _listeners = listeners;
+          },
+        ));
+
+    FB().listenForChange(
+        "${Const().dbrootSangeetSeva}/EventsByMobile",
+        FBCallbacks(
+          // add
+          add: (data) async {
+            if (_lastCallbackInvoked2.isBefore(DateTime.now()
+                .subtract(Duration(seconds: Const().fbListenerDelay)))) {
+              _lastCallbackInvoked2 = DateTime.now();
+            }
+
+            // nothing to do. already considered by the previous listener
+          },
+
+          // edit
+          edit: () {
+            if (_lastCallbackInvoked2.isBefore(DateTime.now()
+                .subtract(Duration(seconds: Const().fbListenerDelay)))) {
+              _lastCallbackInvoked2 = DateTime.now();
+
+              refresh();
+            }
+          },
+
+          // delete
+          delete: (data) async {
+            if (_lastCallbackInvoked2.isBefore(DateTime.now()
+                .subtract(Duration(seconds: Const().fbListenerDelay)))) {
+              _lastCallbackInvoked2 = DateTime.now();
+
+              // nothing to do. already considered by the previous listener
             }
           },
 
@@ -423,7 +464,9 @@ class EventListState extends State<EventList> {
                         _expandFilters = !_expandFilters;
                       });
                     },
-                    icon: Icon(Icons.filter_alt_rounded)),
+                    icon: Icon(_expandFilters
+                        ? Icons.filter_alt_outlined
+                        : Icons.filter_alt)),
                 subtitle: Widgets().createResponsiveRow(context, [
                   // date range filter
                   if (_hidePastEvents)
@@ -452,7 +495,6 @@ class EventListState extends State<EventList> {
                 ])),
 
             // expanded filters
-
             if (_expandFilters)
               Column(
                 children: [
