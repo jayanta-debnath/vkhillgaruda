@@ -36,6 +36,7 @@ class EventListState extends State<EventList> {
   late DateTime _endDate;
   bool _hidePastEvents = true;
   int _cntEvents = 0;
+  bool _expandFilters = false;
 
   // lists
   final List<EventRecord> _events = [];
@@ -337,6 +338,68 @@ class EventListState extends State<EventList> {
     );
   }
 
+  Widget _createFilterChip(
+      {required BuildContext context,
+      required String text,
+      required void Function() onClose}) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).focusColor,
+        border: Border.all(
+          color: Theme.of(context).primaryColor,
+          width: 1,
+        ),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(left: 4.0, right: 2.0),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(text),
+            SizedBox(
+              width: 4,
+            ),
+            Icon(
+              Icons.close_outlined,
+              size: 20,
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _createFilterTile(BuildContext context) {
+    return ListTileCompact(
+        title: Padding(
+          padding: const EdgeInsets.only(left: 8.0, bottom: 4.0),
+          child: Text(
+            "Filters",
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+        ),
+        trailing: IconButton(
+            onPressed: () {
+              setState(() {
+                _expandFilters = !_expandFilters;
+              });
+            },
+            icon: Icon(Icons.filter_alt_rounded)),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(left: 8.0),
+          child: Widgets().createResponsiveRow(context, [
+            _createFilterChip(
+                context: context, text: "Upcoming", onClose: () {})
+          ]),
+        ),
+        infotext: _expandFilters
+            ? Column(
+                children: [Divider()],
+              )
+            : null);
+  }
+
   Future<void> _onMonthChange(DateTime month) async {
     _startDate = Utils().getBeginOfMonth(month);
     _endDate = Utils().getEndOfMonth(month);
@@ -351,23 +414,13 @@ class EventListState extends State<EventList> {
         child: Column(
           children: [
             // filters
-            RadioRow(
-                items: ["Upcoming concerts", "All concerts"],
-                compact: true,
-                onChanged: (value) {
-                  if (value == "All concerts") {
-                    _hidePastEvents = false;
-                    refresh();
-                  } else if (value == "Upcoming concerts") {
-                    _hidePastEvents = true;
-                    refresh();
-                  }
-                }),
+            _createFilterTile(context),
 
             // month scroller
-            SizedBox(
-              height: 8,
-            ),
+            if (!_hidePastEvents && widget.eventLstType == "ByDate")
+              SizedBox(
+                height: 8,
+              ),
             if (!_hidePastEvents && widget.eventLstType == "ByDate")
               DateHeaderMonth(onMonthChanged: _onMonthChange),
 
