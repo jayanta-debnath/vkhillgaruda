@@ -53,6 +53,12 @@ class RadioRowState extends State<RadioRow> {
     });
   }
 
+  void setSelection(String item) {
+    setState(() {
+      _selectedItem = item;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Row(

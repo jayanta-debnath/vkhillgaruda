@@ -46,6 +46,10 @@ class EventListState extends State<EventList> {
   List<StreamSubscription<DatabaseEvent>> _listeners = [];
 
   // controllers, listeners and focus nodes
+  final GlobalKey<RadioRowState> _keyRadioRowDataRange =
+      GlobalKey<RadioRowState>();
+  final GlobalKey<RadioRowState> _keyRadioRowStatus =
+      GlobalKey<RadioRowState>();
 
   @override
   void initState() {
@@ -217,8 +221,17 @@ class EventListState extends State<EventList> {
                       .convertRawToDatatype(eventRaw, EventRecord.fromJson);
                   setState(() {
                     _cntEvents--;
-                    _events.add(event);
                     _eventsAll.add(event);
+
+                    // apply filters
+                    // status filter
+                    if (_filterStatus == "All") {
+                      _events.add(event);
+                    } else {
+                      if (_filterStatus == event.status) {
+                        _events.add(event);
+                      }
+                    }
 
                     // sort events by date
                     _events.sort((a, b) {
@@ -352,29 +365,32 @@ class EventListState extends State<EventList> {
       {required BuildContext context,
       required String text,
       required void Function() onClose}) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).focusColor,
-        border: Border.all(
-          color: Theme.of(context).primaryColor,
-          width: 1,
+    return InkWell(
+      onTap: onClose,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).focusColor,
+          border: Border.all(
+            color: Theme.of(context).primaryColor,
+            width: 1,
+          ),
+          borderRadius: BorderRadius.circular(12),
         ),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.only(left: 4.0, right: 2.0),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(text),
-            SizedBox(
-              width: 4,
-            ),
-            Icon(
-              Icons.close_outlined,
-              size: 20,
-            )
-          ],
+        child: Padding(
+          padding: const EdgeInsets.only(left: 4.0, right: 2.0),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(text),
+              SizedBox(
+                width: 4,
+              ),
+              Icon(
+                Icons.close_outlined,
+                size: 20,
+              )
+            ],
+          ),
         ),
       ),
     );
@@ -409,8 +425,30 @@ class EventListState extends State<EventList> {
                     },
                     icon: Icon(Icons.filter_alt_rounded)),
                 subtitle: Widgets().createResponsiveRow(context, [
-                  _createFilterChip(
-                      context: context, text: "Upcoming", onClose: () {})
+                  // date range filter
+                  if (_hidePastEvents)
+                    _createFilterChip(
+                        context: context,
+                        text: "Upcoming",
+                        onClose: () {
+                          _hidePastEvents = false;
+                          _keyRadioRowDataRange.currentState
+                              ?.setSelection("All");
+                          refresh();
+                        }),
+
+                  // status filter
+                  if (_filterStatus != "All")
+                    _createFilterChip(
+                        context: context,
+                        text: _filterStatus,
+                        onClose: () {
+                          _keyRadioRowStatus.currentState?.setSelection("All");
+                          setState(() {
+                            _filterStatus = "All";
+                            _events = _eventsAll;
+                          });
+                        }),
                 ])),
 
             // expanded filters
@@ -427,12 +465,14 @@ class EventListState extends State<EventList> {
                       Expanded(
                         flex: 8,
                         child: RadioRow(
+                            key: _keyRadioRowDataRange,
                             items: ["All", "Upcoming"],
                             compact: true,
                             selectedIndex: _hidePastEvents ? 1 : 0,
                             onChanged: (value) {
                               if (value == "All") {
                                 _hidePastEvents = false;
+
                                 refresh();
                               } else if (value == "Upcoming") {
                                 _hidePastEvents = true;
@@ -453,6 +493,7 @@ class EventListState extends State<EventList> {
                       Expanded(
                         flex: 8,
                         child: RadioRow(
+                            key: _keyRadioRowStatus,
                             items: ["All", "Pending", "Approved"],
                             compact: true,
                             selectedIndex: _filterStatus == "All"
@@ -460,29 +501,25 @@ class EventListState extends State<EventList> {
                                 : (_filterStatus == "Pending" ? 1 : 2),
                             onChanged: (value) {
                               if (value == "All") {
-                                _filterStatus = "All";
-
                                 // restore from backup
                                 setState(() {
+                                  _filterStatus = "All";
                                   _events.clear();
                                   _events.addAll(_eventsAll);
                                 });
                               } else if (value == "Pending") {
-                                // change the status
-                                _filterStatus = "Pending";
-
                                 // filter the list
                                 setState(() {
+                                  _filterStatus = "Pending";
                                   _events = _eventsAll
                                       .where(
                                           (event) => event.status == "Pending")
                                       .toList();
                                 });
                               } else if (value == "Approved") {
-                                _filterStatus = "Approved";
-
                                 // filter the list
                                 setState(() {
+                                  _filterStatus = "Approved";
                                   _events = _eventsAll
                                       .where(
                                           (event) => event.status == "Approved")
