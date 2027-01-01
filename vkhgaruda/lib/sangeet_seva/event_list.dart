@@ -37,9 +37,11 @@ class EventListState extends State<EventList> {
   bool _hidePastEvents = true;
   int _cntEvents = 0;
   bool _expandFilters = false;
+  String _filterStatus = "All";
 
   // lists
-  final List<EventRecord> _events = [];
+  List<EventRecord> _events = [];
+  final List<EventRecord> _eventsAll = [];
   final Map<String, PerformerProfile> _mainPerformers = {};
   List<StreamSubscription<DatabaseEvent>> _listeners = [];
 
@@ -181,6 +183,10 @@ class EventListState extends State<EventList> {
           return 0;
         }
       });
+
+      // create a backup of event list
+      _eventsAll.clear();
+      _eventsAll.addAll(_events);
     } else if (widget.eventLstType == "ByDate") {
       String dbpath = "${Const().dbrootSangeetSeva}/EventsByDate";
       Map<String, dynamic> kvs = {};
@@ -198,6 +204,8 @@ class EventListState extends State<EventList> {
       });
 
       if (kvs.isNotEmpty) {
+        _eventsAll.clear();
+
         for (var kv in kvs.entries) {
           List eventLinksRaw = kv.value;
 
@@ -210,6 +218,8 @@ class EventListState extends State<EventList> {
                   setState(() {
                     _cntEvents--;
                     _events.add(event);
+                    _eventsAll.add(event);
+
                     // sort events by date
                     _events.sort((a, b) {
                       if (a.date.isBefore(b.date)) {
@@ -371,33 +381,124 @@ class EventListState extends State<EventList> {
   }
 
   Widget _createFilterTile(BuildContext context) {
-    return ListTileCompact(
-        title: Padding(
-          padding: const EdgeInsets.only(left: 8.0, bottom: 4.0),
-          child: Text(
-            "Filters",
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
+    return Container(
+      decoration: BoxDecoration(
+        // color: Colors.blue.shade100,
+        border: Border.all(
+          // color: Colors.blue,
+          width: 1,
         ),
-        trailing: IconButton(
-            onPressed: () {
-              setState(() {
-                _expandFilters = !_expandFilters;
-              });
-            },
-            icon: Icon(Icons.filter_alt_rounded)),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(left: 8.0),
-          child: Widgets().createResponsiveRow(context, [
-            _createFilterChip(
-                context: context, text: "Upcoming", onClose: () {})
-          ]),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Column(
+          children: [
+            // visible filters
+            ListTileCompact(
+                tileColor: Colors.transparent,
+                title: Text(
+                  "Filters",
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                trailing: IconButton(
+                    onPressed: () {
+                      setState(() {
+                        _expandFilters = !_expandFilters;
+                      });
+                    },
+                    icon: Icon(Icons.filter_alt_rounded)),
+                subtitle: Widgets().createResponsiveRow(context, [
+                  _createFilterChip(
+                      context: context, text: "Upcoming", onClose: () {})
+                ])),
+
+            // expanded filters
+
+            if (_expandFilters)
+              Column(
+                children: [
+                  Divider(),
+
+                  // date range
+                  Row(
+                    children: [
+                      Expanded(flex: 2, child: Text("Date range: ")),
+                      Expanded(
+                        flex: 8,
+                        child: RadioRow(
+                            items: ["All", "Upcoming"],
+                            compact: true,
+                            selectedIndex: _hidePastEvents ? 1 : 0,
+                            onChanged: (value) {
+                              if (value == "All") {
+                                _hidePastEvents = false;
+                                refresh();
+                              } else if (value == "Upcoming") {
+                                _hidePastEvents = true;
+                                refresh();
+                              }
+                            }),
+                      ),
+                    ],
+                  ),
+
+                  // status
+                  SizedBox(
+                    height: 8,
+                  ),
+                  Row(
+                    children: [
+                      Expanded(flex: 2, child: Text("Status: ")),
+                      Expanded(
+                        flex: 8,
+                        child: RadioRow(
+                            items: ["All", "Pending", "Approved"],
+                            compact: true,
+                            selectedIndex: _filterStatus == "All"
+                                ? 0
+                                : (_filterStatus == "Pending" ? 1 : 2),
+                            onChanged: (value) {
+                              if (value == "All") {
+                                _filterStatus = "All";
+
+                                // restore from backup
+                                setState(() {
+                                  _events.clear();
+                                  _events.addAll(_eventsAll);
+                                });
+                              } else if (value == "Pending") {
+                                // change the status
+                                _filterStatus = "Pending";
+
+                                // filter the list
+                                setState(() {
+                                  _events = _eventsAll
+                                      .where(
+                                          (event) => event.status == "Pending")
+                                      .toList();
+                                });
+                              } else if (value == "Approved") {
+                                _filterStatus = "Approved";
+
+                                // filter the list
+                                setState(() {
+                                  _events = _eventsAll
+                                      .where(
+                                          (event) => event.status == "Approved")
+                                      .toList();
+                                });
+                              }
+                            }),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+          ],
         ),
-        infotext: _expandFilters
-            ? Column(
-                children: [Divider()],
-              )
-            : null);
+      ),
+    );
   }
 
   Future<void> _onMonthChange(DateTime month) async {
@@ -408,66 +509,62 @@ class EventListState extends State<EventList> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Center(
-        child: Column(
-          children: [
-            // filters
-            _createFilterTile(context),
+    return Center(
+      child: Column(
+        children: [
+          // filters
+          if (widget.eventLstType == "ByDate") _createFilterTile(context),
 
-            // month scroller
-            if (!_hidePastEvents && widget.eventLstType == "ByDate")
-              SizedBox(
-                height: 8,
-              ),
-            if (!_hidePastEvents && widget.eventLstType == "ByDate")
-              DateHeaderMonth(onMonthChanged: _onMonthChange),
-
-            // list of events
+          // month scroller
+          if (!_hidePastEvents && widget.eventLstType == "ByDate")
             SizedBox(
               height: 8,
             ),
-            Widgets().createTopLevelResponsiveContainer(context, [
-              // your widgets here
-              ...List.generate(_events.length, (index) {
-                return GestureDetector(
-                  onTap: () async {
-                    PerformerProfile? profile = await SSUtils()
-                        .getPerformerProfile(
-                            _events[index].eventRequesterMobile);
+          if (!_hidePastEvents && widget.eventLstType == "ByDate")
+            DateHeaderMonth(onMonthChanged: _onMonthChange),
 
-                    if (profile != null && context.mounted) {
-                      Navigator.push(context,
-                          MaterialPageRoute(builder: (context) {
-                        return EventDetails(
-                          title: "Concert details",
-                          eventStart: _events[index].eventStart,
-                          eventEnd: _events[index].eventEnd,
-                          profile: profile,
-                          doubleBack: false,
-                        );
-                      }));
-                    }
-                  },
-                  child: _createEventCard(index),
-                );
-              }),
-            ]),
+          // list of events
+          SizedBox(
+            height: 8,
+          ),
+          Widgets().createTopLevelResponsiveContainer(context, [
+            // your widgets here
+            ...List.generate(_events.length, (index) {
+              return GestureDetector(
+                onTap: () async {
+                  PerformerProfile? profile = await SSUtils()
+                      .getPerformerProfile(_events[index].eventRequesterMobile);
 
-            // loading
-            if (_cntEvents > 0) Center(child: CircularProgressIndicator()),
+                  if (profile != null && context.mounted) {
+                    Navigator.push(context,
+                        MaterialPageRoute(builder: (context) {
+                      return EventDetails(
+                        title: "Concert details",
+                        eventStart: _events[index].eventStart,
+                        eventEnd: _events[index].eventEnd,
+                        profile: profile,
+                        doubleBack: false,
+                      );
+                    }));
+                  }
+                },
+                child: _createEventCard(index),
+              );
+            }),
+          ]),
 
-            // empty message
-            if (_events.isEmpty)
-              Center(
-                child: Text("No events found"),
-              ),
+          // loading
+          if (_cntEvents > 0) Center(child: CircularProgressIndicator()),
 
-            // leave some space at bottom
-            SizedBox(height: 100),
-          ],
-        ),
+          // empty message
+          if (_events.isEmpty)
+            Center(
+              child: Text("No events found"),
+            ),
+
+          // leave some space at bottom
+          SizedBox(height: 100),
+        ],
       ),
     );
   }

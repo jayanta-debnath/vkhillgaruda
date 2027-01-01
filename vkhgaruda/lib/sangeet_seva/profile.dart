@@ -288,6 +288,10 @@ class _ProfileState extends State<Profile> {
                       Divider(),
 
                       // list of events
+                      Text(
+                        "Concerts registered for ${widget.profile.name}",
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
                       EventList(
                         key: _keyEventList,
                         profile: widget.profile,
