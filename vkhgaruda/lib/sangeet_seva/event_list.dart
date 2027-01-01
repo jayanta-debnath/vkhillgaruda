@@ -154,7 +154,7 @@ class EventListState extends State<EventList> {
 
           // get listeners
           getListeners: (listeners) {
-            _listeners = listeners;
+            _listeners2 = listeners;
           },
         ));
 
@@ -165,10 +165,14 @@ class EventListState extends State<EventList> {
   dispose() {
     // clear all lists
     _events.clear();
+    _eventsAll.clear();
     _mainPerformers.clear();
 
     // dispose all controllers
     for (var element in _listeners) {
+      element.cancel();
+    }
+    for (var element in _listeners2) {
       element.cancel();
     }
 
@@ -636,7 +640,8 @@ class EventListState extends State<EventList> {
           if (_cntEvents > 0) Center(child: CircularProgressIndicator()),
 
           // empty message
-          if (_events.isEmpty)
+          if ((widget.eventLstType == "ByDate" && _cntEvents == 0) ||
+              (widget.eventLstType == "ByMobile" && _events.isEmpty))
             Center(
               child: Text("No events found"),
             ),
