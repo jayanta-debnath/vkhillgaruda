@@ -311,8 +311,8 @@ class _ProfileListState extends State<ProfileList> {
   }
 
   void _deleteData(Map data) {
-    PerformerProfile user =
-        Utils().convertRawToDatatype(data, PerformerProfile.fromJson);
+    PerformerProfileMini user =
+        Utils().convertRawToDatatype(data, PerformerProfileMini.fromJson);
 
     setState(() {
       _performers.removeWhere((p) => user.id == p.id);

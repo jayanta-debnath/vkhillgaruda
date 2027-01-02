@@ -33,10 +33,6 @@ class NextEventState extends State<NextEvent> {
   void initState() {
     super.initState();
 
-    // listen for database events
-    String dbpath = "${Const().dbrootSangeetSeva}/Misc";
-    _addListeners(dbpath);
-
     refresh();
   }
 
@@ -83,36 +79,6 @@ class NextEventState extends State<NextEvent> {
           }
         }
       },
-    );
-  }
-
-  void _addListeners(String dbpath) {
-    for (var listener in _listeners) {
-      listener.cancel();
-    }
-    FB().listenForChange(
-      dbpath,
-      FBCallbacks(
-        // add
-        add: (data) {
-          // _addData(data);
-        },
-
-        // edit
-        edit: () {
-          refresh();
-        },
-
-        // delete
-        delete: (data) async {
-          // _deleteData(data);
-        },
-
-        // get listeners
-        getListeners: (listeners) {
-          _listeners = listeners;
-        },
-      ),
     );
   }
 

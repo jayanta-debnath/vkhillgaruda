@@ -491,22 +491,6 @@ class _EventDetailsState extends State<EventDetails> {
       },
     );
 
-    // update number of events
-    if (widget.eventStart == null || widget.eventEnd == null) {
-      String cntpath = "${Const().dbrootSangeetSeva}/Misc/CntEvents";
-      FB().getValue(path: cntpath).then((value) {
-        if (value == null) {
-          Toaster().error("Could not update number of concerts");
-          return;
-        }
-
-        int newValue =
-            value is int ? value : int.tryParse(value.toString()) ?? 0;
-        newValue++;
-        FB().setValue(path: cntpath, value: (newValue == 0 ? value : newValue));
-      });
-    }
-
     // show success message
     Toaster().info("Saved");
   }

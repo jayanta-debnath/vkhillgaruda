@@ -43,6 +43,21 @@ class DataCacher {
           FB().setJson(
               path: "$dbpathOutput/${profile.mobile}",
               json: profileMini.toJson());
+
+          // increase count of users
+          String dbpath = "${Const().dbrootSangeetSeva}/Cache/Misc/CntArtists";
+          FB().getValue(path: dbpath).then(
+            (value) {
+              if (value == null) {
+                // no users registered yet
+                FB().setValue(path: dbpath, value: 1);
+              } else {
+                // increment the number
+                value++;
+                FB().setValue(path: dbpath, value: value);
+              }
+            },
+          );
         },
 
         // edit
@@ -89,10 +104,72 @@ class DataCacher {
     return listeners;
   }
 
+  List<StreamSubscription<DatabaseEvent>> _addListenersEvent() {
+    String dbpathInput = "${Const().dbrootSangeetSeva}/EventsByDate";
+    String dbpathOutput = "${Const().dbrootSangeetSeva}/Cache/Misc/CntEvents";
+
+    List<StreamSubscription<DatabaseEvent>> listeners = [];
+
+    FB().listenForChange(
+      dbpathInput,
+      FBCallbacks(
+        // add
+        add: (data) {
+          // increment count
+          FB().getValue(path: dbpathOutput).then(
+            (value) {
+              if (value == null) {
+                // no events yet
+                FB().setValue(path: dbpathOutput, value: 1);
+              } else {
+                // increment
+                FB().setValue(path: dbpathOutput, value: value + 1);
+              }
+            },
+          );
+        },
+
+        // edit
+        edit: () {
+          // nothing to do
+        },
+
+        // edit with data
+        editWithData: (data) {},
+
+        // delete
+        delete: (data) async {
+          // decrement count
+          FB().getValue(path: dbpathOutput).then(
+            (value) {
+              if (value == null) {
+                // no events yet
+                FB().setValue(path: dbpathOutput, value: 0);
+              } else {
+                // decrement
+                int newval = value - 1;
+                newval = newval < 0 ? 0 : newval;
+                FB().setValue(path: dbpathOutput, value: newval);
+              }
+            },
+          );
+        },
+
+        // get listeners
+        getListeners: (l) {
+          listeners = l;
+        },
+      ),
+    );
+
+    return listeners;
+  }
+
   Future<List<StreamSubscription<DatabaseEvent>>> run() async {
     List<StreamSubscription<DatabaseEvent>> listeners = [];
 
     listeners.addAll(_addListenersPerformer());
+    listeners.addAll(_addListenersEvent());
 
     return listeners;
   }

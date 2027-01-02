@@ -18,8 +18,8 @@ class PillArtistsEvents extends StatefulWidget {
 // make the class private if no GlobalKey is used
 class PillArtistsEventsState extends State<PillArtistsEvents> {
   // scalars
-  int? _numArtists;
-  int? _numEvents;
+  int _numArtists = 0;
+  int _numEvents = 0;
 
   // controllers, listeners and focus nodes
   List<StreamSubscription<DatabaseEvent>> _listeners = [];
@@ -29,7 +29,7 @@ class PillArtistsEventsState extends State<PillArtistsEvents> {
     super.initState();
 
     // listen for database events
-    String dbpath = "${Const().dbrootSangeetSeva}/Misc";
+    String dbpath = "${Const().dbrootSangeetSeva}/Cache/Misc";
     _addListeners(dbpath);
 
     refresh();
@@ -50,7 +50,7 @@ class PillArtistsEventsState extends State<PillArtistsEvents> {
   }
 
   Future<void> refresh() async {
-    String artpath = "${Const().dbrootSangeetSeva}/Misc/CntArtists";
+    String artpath = "${Const().dbrootSangeetSeva}/Cache/Misc/CntArtists";
     FB().getValue(path: artpath).then((value) {
       if (value != null && value is num) {
         _numArtists = value as int;
@@ -58,7 +58,7 @@ class PillArtistsEventsState extends State<PillArtistsEvents> {
       }
     });
 
-    String evtpath = "${Const().dbrootSangeetSeva}/Misc/CntEvents";
+    String evtpath = "${Const().dbrootSangeetSeva}/Cache/Misc/CntEvents";
     FB().getValue(path: evtpath).then((value) {
       if (value != null && value is num) {
         _numEvents = value as int;
@@ -99,84 +99,77 @@ class PillArtistsEventsState extends State<PillArtistsEvents> {
 
   @override
   Widget build(BuildContext context) {
-    return (_numArtists == null || _numEvents == null)
-        ? Container()
-        : Row(
-            mainAxisAlignment:
-                MainAxisAlignment.spaceEvenly, // Uniform gaps everywhere
-            crossAxisAlignment:
-                CrossAxisAlignment.center, // Aligns items vertically
-            children: [
-              // number of artists
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                      color: Color.fromARGB(255, 19, 78, 82),
-                      border:
-                          Border(left: BorderSide.none, right: BorderSide.none),
-                      borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(12),
-                          bottomLeft: Radius.circular(12))),
-                  child: Center(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.mic,
-                          size: 16,
-                          color: Color.fromARGB(255, 253, 248, 242),
-                        ),
-                        SizedBox(
-                          width: 1,
-                        ),
-                        Text('Artists: $_numArtists',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium!
-                                .copyWith(
-                                    color: Color.fromARGB(255, 253, 248, 242))),
-                      ],
-                    ),
+    return Row(
+      mainAxisAlignment:
+          MainAxisAlignment.spaceEvenly, // Uniform gaps everywhere
+      crossAxisAlignment: CrossAxisAlignment.center, // Aligns items vertically
+      children: [
+        // number of artists
+        Expanded(
+          child: Container(
+            decoration: BoxDecoration(
+                color: Color.fromARGB(255, 19, 78, 82),
+                border: Border(left: BorderSide.none, right: BorderSide.none),
+                borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(12),
+                    bottomLeft: Radius.circular(12))),
+            child: Center(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.mic,
+                    size: 16,
+                    color: Color.fromARGB(255, 253, 248, 242),
                   ),
-                ),
+                  SizedBox(
+                    width: 1,
+                  ),
+                  Text('Artists: $_numArtists',
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodyMedium!
+                          .copyWith(color: Color.fromARGB(255, 253, 248, 242))),
+                ],
               ),
+            ),
+          ),
+        ),
 
-              // number of events
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                      color: Color.fromARGB(255, 166, 114, 14),
-                      border:
-                          Border(right: BorderSide.none, left: BorderSide.none),
-                      borderRadius: BorderRadius.only(
-                          topRight: Radius.circular(12),
-                          bottomRight: Radius.circular(12))),
-                  child: Center(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.calendar_month,
-                          size: 16,
-                          color: Color.fromARGB(255, 255, 251, 245),
-                        ),
-                        SizedBox(
-                          width: 1,
-                        ),
-                        Text('Concerts: $_numEvents',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium!
-                                .copyWith(
-                                    color: Color.fromARGB(255, 255, 251, 245))),
-                      ],
-                    ),
+        // number of events
+        Expanded(
+          child: Container(
+            decoration: BoxDecoration(
+                color: Color.fromARGB(255, 166, 114, 14),
+                border: Border(right: BorderSide.none, left: BorderSide.none),
+                borderRadius: BorderRadius.only(
+                    topRight: Radius.circular(12),
+                    bottomRight: Radius.circular(12))),
+            child: Center(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.calendar_month,
+                    size: 16,
+                    color: Color.fromARGB(255, 255, 251, 245),
                   ),
-                ),
+                  SizedBox(
+                    width: 1,
+                  ),
+                  Text('Concerts: $_numEvents',
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodyMedium!
+                          .copyWith(color: Color.fromARGB(255, 255, 251, 245))),
+                ],
               ),
-            ],
-          );
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
