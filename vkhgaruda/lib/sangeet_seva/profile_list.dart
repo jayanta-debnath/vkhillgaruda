@@ -356,7 +356,7 @@ class _ProfileListState extends State<ProfileList> {
                         // empty message
                         if (_performers.isEmpty)
                           Center(
-                            child: Text("No performers found"),
+                            child: Text("No artists found"),
                           ),
 
                         // leave some space at bottom
@@ -368,7 +368,7 @@ class _ProfileListState extends State<ProfileList> {
               context,
               MaterialPageRoute(
                 builder: (context) => ProfileDetails(
-                  title: "Add new performer",
+                  title: "Add new artist",
                 ),
               ),
             ),

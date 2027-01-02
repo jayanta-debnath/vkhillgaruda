@@ -113,7 +113,7 @@ class _EventListPageState extends State<EventListPage> {
                     context,
                     MaterialPageRoute(
                       builder: (context) => ProfileList(
-                        title: 'Select performer',
+                        title: 'Select artist',
                         icon: widget.splashImage,
                         addEvent: true,
                       ),

@@ -409,7 +409,7 @@ class _EventDetailsState extends State<EventDetails> {
                     case "Remove":
                       Widgets().showConfirmDialog(
                         context,
-                        "Are you sure to remove performer?",
+                        "Are you sure to remove ${_performers[index].name}?",
                         "Remove",
                         () async {
                           setState(() {
@@ -428,7 +428,7 @@ class _EventDetailsState extends State<EventDetails> {
   Future<void> _onSubmit() async {
     // validate number of performers
     if (_performers.isEmpty) {
-      Toaster().error("Please enter at least 1 performer");
+      Toaster().error("Please enter at least 1 artist");
       return;
     }
 
@@ -791,7 +791,7 @@ class _EventDetailsState extends State<EventDetails> {
     int salutationFlex = 4;
     final result = await Widgets().showResponsiveDialog(
       context: context,
-      title: oldUser == null ? "Add performer" : "Edit performer",
+      title: oldUser == null ? "Add artist" : "Edit artist",
       child: Form(
         key: formKey,
         child: Column(
@@ -1113,7 +1113,7 @@ class _EventDetailsState extends State<EventDetails> {
                             ],
                           ),
 
-                          // button - add performer team
+                          // button - add artist team
                           if (widget.readOnly == null ||
                               widget.readOnly == false)
                             TextButton(
@@ -1123,8 +1123,8 @@ class _EventDetailsState extends State<EventDetails> {
                                 child: _isAdmin
                                     ? Text(
                                         _performers.isEmpty
-                                            ? "Add performer"
-                                            : "Add more performers",
+                                            ? "Add artist"
+                                            : "Add more artists",
                                       )
                                     : Container()),
                         ],

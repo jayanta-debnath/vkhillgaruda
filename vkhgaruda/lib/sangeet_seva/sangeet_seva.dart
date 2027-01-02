@@ -153,7 +153,7 @@ class _SangeetSevaState extends State<SangeetSeva> {
                                           context: context,
                                           image:
                                               "assets/images/SangeetSeva/AddRequest.png",
-                                          text: "Add new performer",
+                                          text: "Add new artist",
                                           halfWidth: true,
                                           onPressed: () {
                                             Navigator.push(
@@ -161,7 +161,7 @@ class _SangeetSevaState extends State<SangeetSeva> {
                                               MaterialPageRoute(
                                                 builder: (context) =>
                                                     ProfileDetails(
-                                                  title: "Add new performer",
+                                                  title: "Add new artist",
                                                 ),
                                               ),
                                             );
@@ -177,7 +177,7 @@ class _SangeetSevaState extends State<SangeetSeva> {
                                         context: context,
                                         image:
                                             "assets/images/SangeetSeva/ViewProfiles.png",
-                                        text: "View all performers",
+                                        text: "View all artists",
                                         halfWidth: true,
                                         onPressed: () {
                                           Navigator.push(
@@ -219,7 +219,7 @@ class _SangeetSevaState extends State<SangeetSeva> {
                                               MaterialPageRoute(
                                                 builder: (context) =>
                                                     ProfileList(
-                                                  title: 'Select performer',
+                                                  title: 'Select artist',
                                                   icon: widget.splashImage,
                                                   addEvent: true,
                                                 ),

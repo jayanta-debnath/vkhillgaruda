@@ -436,7 +436,7 @@ class ProfileDetailsState extends State<ProfileDetails> {
 
   Future<void> _pickAndUploadImage() async {
     if (!_isAdmin) {
-      Toaster().error('You cannot change other\'s performer\'s picture');
+      Toaster().error('You cannot change other\'s artist\'s picture');
       return;
     }
 
