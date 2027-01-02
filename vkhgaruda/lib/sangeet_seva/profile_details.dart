@@ -357,7 +357,7 @@ class ProfileDetailsState extends State<ProfileDetails> {
             "Delete",
             () async {
               setState(() {
-                _exp!.removeAt(index);
+                _exp.removeAt(index);
               });
 
               if (widget.oldUserDetails != null) {
@@ -757,8 +757,9 @@ class ProfileDetailsState extends State<ProfileDetails> {
           ),
 
         // delete  button
-        ResponsiveToolbarAction(
-            icon: Icon(Icons.delete), onPressed: () => _deleteUser(context)),
+        if (widget.oldUserDetails != null)
+          ResponsiveToolbarAction(
+              icon: Icon(Icons.delete), onPressed: () => _deleteUser(context)),
 
         // save  button
         ResponsiveToolbarAction(

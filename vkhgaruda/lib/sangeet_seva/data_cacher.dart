@@ -20,7 +20,7 @@ class DataCacher {
     // }
 
     String dbpathInput = "${Const().dbrootSangeetSeva}/Users";
-    String dbpathOutput = "${Const().dbrootSangeetSeva}/Cache/Users";
+    String dbpathOutput = "${Const().dbrootSangeetSeva}/Cache/UsersMini";
 
     List<StreamSubscription<DatabaseEvent>> listeners = [];
 
@@ -51,7 +51,13 @@ class DataCacher {
 
         // delete
         delete: (data) async {
-          // _deleteData(data);
+          PerformerProfile profile =
+              Utils().convertRawToDatatype(data, PerformerProfile.fromJson);
+
+          String dbpath =
+              "${Const().dbrootSangeetSeva}/Cache/UsersMini/${profile.mobile}";
+
+          FB().deleteValue(path: dbpath);
         },
 
         // get listeners

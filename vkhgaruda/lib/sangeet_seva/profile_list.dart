@@ -31,8 +31,8 @@ class _ProfileListState extends State<ProfileList> {
   String _filterInstrumentalSkill = "All";
 
   // lists
-  List<PerformerProfile> _performers = [];
-  final List<PerformerProfile> _performersAll = [];
+  List<PerformerProfileMini> _performers = [];
+  final List<PerformerProfileMini> _performersAll = [];
 
   // controllers, listeners and focus nodes
   final GlobalKey<RadioRowState> _keyRadioRowPerformerType =
@@ -44,7 +44,7 @@ class _ProfileListState extends State<ProfileList> {
     super.initState();
 
     // listen for database events
-    String dbpath = "${Const().dbrootSangeetSeva}/Users";
+    String dbpath = "${Const().dbrootSangeetSeva}/Cache/UsersMini";
     _addListeners(dbpath);
 
     refresh();
@@ -77,11 +77,11 @@ class _ProfileListState extends State<ProfileList> {
       _performers.clear();
       _performersAll.clear();
       List<dynamic> usersRawList = await FB().getList(
-        path: "${Const().dbrootSangeetSeva}/Users",
+        path: "${Const().dbrootSangeetSeva}/Cache/UsersMini",
       );
       for (var userRaw in usersRawList) {
         Map<String, dynamic> userJson = Map<String, dynamic>.from(userRaw);
-        PerformerProfile user = PerformerProfile.fromJson(userJson);
+        PerformerProfileMini user = PerformerProfileMini.fromJson(userJson);
 
         _performersAll.add(user);
 
@@ -96,8 +96,8 @@ class _ProfileListState extends State<ProfileList> {
   }
 
   void _addData(Map data) {
-    PerformerProfile user =
-        Utils().convertRawToDatatype(data, PerformerProfile.fromJson);
+    PerformerProfileMini user =
+        Utils().convertRawToDatatype(data, PerformerProfileMini.fromJson);
 
     setState(() {
       _performersAll.add(user);
@@ -111,6 +111,7 @@ class _ProfileListState extends State<ProfileList> {
     for (var listener in _listeners) {
       listener.cancel();
     }
+
     FB().listenForChange(
       dbpath,
       FBCallbacks(
@@ -144,11 +145,11 @@ class _ProfileListState extends State<ProfileList> {
     // performer type - vocal or instruments
     if (_filterPerformerType != "All") {
       _performers = _performers.where((p) {
-        if (p.exps != null) {
-          for (SangeetExp exp in p.exps!) {
-            if (exp.category == _filterPerformerType) return true;
-          }
-        }
+        // if (p.exps != null) {
+        //   for (SangeetExp exp in p.exps!) {
+        //     if (exp.category == _filterPerformerType) return true;
+        //   }
+        // }
         return false;
       }).toList();
     }
@@ -156,11 +157,11 @@ class _ProfileListState extends State<ProfileList> {
     // vocal skill
     if (_filterVocalSkill != "All") {
       _performers = _performers.where((p) {
-        if (p.exps != null) {
-          for (SangeetExp exp in p.exps!) {
-            if (exp.subcategory == _filterVocalSkill) return true;
-          }
-        }
+        // if (p.exps != null) {
+        //   for (SangeetExp exp in p.exps!) {
+        //     if (exp.subcategory == _filterVocalSkill) return true;
+        //   }
+        // }
         return false;
       }).toList();
     }
@@ -168,11 +169,11 @@ class _ProfileListState extends State<ProfileList> {
     // instrument skill
     if (_filterInstrumentalSkill != "All") {
       _performers = _performers.where((p) {
-        if (p.exps != null) {
-          for (SangeetExp exp in p.exps!) {
-            if (exp.subcategory == _filterInstrumentalSkill) return true;
-          }
-        }
+        // if (p.exps != null) {
+        //   for (SangeetExp exp in p.exps!) {
+        //     if (exp.subcategory == _filterInstrumentalSkill) return true;
+        //   }
+        // }
         return false;
       }).toList();
     }
@@ -387,23 +388,23 @@ class _ProfileListState extends State<ProfileList> {
     var member = _performers[index];
     return ListTile(
       onTap: () {
-        Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (context) => Profile(
-                      title: "Performer profile",
-                      profile: _performers[index],
-                      addEvent: widget.addEvent,
-                    )));
+        // Navigator.push(
+        //     context,
+        //     MaterialPageRoute(
+        //         builder: (context) => Profile(
+        //               title: "Performer profile",
+        //               profile: _performers[index],
+        //               addEvent: widget.addEvent,
+        //             )));
       },
       leading: Padding(
         padding: const EdgeInsets.only(left: 8.0),
         child: CircleAvatar(
-          backgroundImage:
-              (member.profilePicUrl == null || member.profilePicUrl!.isEmpty
-                  ? null
-                  : NetworkImage(member.profilePicUrl!)),
-        ),
+            // backgroundImage:
+            //     (member.profilePicUrl == null || member.profilePicUrl!.isEmpty
+            //         ? null
+            //         : NetworkImage(member.profilePicUrl!)),
+            ),
       ),
       title: Text("${member.salutation} ${member.name}"),
       subtitle: SingleChildScrollView(
@@ -411,31 +412,31 @@ class _ProfileListState extends State<ProfileList> {
         child: Row(
           children: [
             // exp
-            if (member.exps != null && member.exps!.isNotEmpty)
-              Row(
-                children: [
-                  Icon(
-                    Icons.phone,
-                    size: 16,
-                  ),
-                  SizedBox(width: 5),
-                  Text(member.exps![0].category),
-                ],
-              ),
+            // if (member.exps != null && member.exps!.isNotEmpty)
+            //   Row(
+            //     children: [
+            //       Icon(
+            //         Icons.phone,
+            //         size: 16,
+            //       ),
+            //       SizedBox(width: 5),
+            //       Text(member.exps![0].category),
+            //     ],
+            //   ),
 
             // credentials
             SizedBox(width: 10),
-            if (member.credentials.isNotEmpty)
-              Row(
-                children: [
-                  Icon(
-                    Icons.workspace_premium,
-                    size: 16,
-                  ),
-                  SizedBox(width: 5),
-                  Text(member.credentials),
-                ],
-              ),
+            // if (member.credentials.isNotEmpty)
+            //   Row(
+            //     children: [
+            //       Icon(
+            //         Icons.workspace_premium,
+            //         size: 16,
+            //       ),
+            //       SizedBox(width: 5),
+            //       Text(member.credentials),
+            //     ],
+            //   ),
           ],
         ),
       ),
@@ -447,8 +448,8 @@ class _ProfileListState extends State<ProfileList> {
         Utils().convertRawToDatatype(data, PerformerProfile.fromJson);
 
     setState(() {
-      _performers.removeWhere((p) => user.id == p.id);
-      _performersAll.removeWhere((p) => user.id == p.id);
+      // _performers.removeWhere((p) => user.id == p.id);
+      // _performersAll.removeWhere((p) => user.id == p.id);
     });
   }
 
