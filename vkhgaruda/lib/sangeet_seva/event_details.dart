@@ -164,6 +164,7 @@ class _EventDetailsState extends State<EventDetails> {
 
     if (_mainPerformer != null) {
       PerformerProfileMini self = PerformerProfileMini(
+        id: _mainPerformer!.id,
         salutation: _mainPerformer!.salutation == "Others"
             ? ""
             : _mainPerformer!.salutation,
@@ -947,26 +948,27 @@ class _EventDetailsState extends State<EventDetails> {
 
             Navigator.pop(context, true);
 
-            PerformerProfileMini user = PerformerProfileMini(
-              salutation: salutation,
-              name: performerNameController.text,
-              specialization: specialization == "Other"
-                  ? otherSpecialization
-                  : specialization,
-            );
+            // TODO: disabling until supportive users are registered and prefill available for entry
+            // PerformerProfileMini user = PerformerProfileMini(
+            //   salutation: salutation,
+            //   name: performerNameController.text,
+            //   specialization: specialization == "Other"
+            //       ? otherSpecialization
+            //       : specialization,
+            // );
 
-            setState(() {
-              if (oldUser == null) {
-                _performers.add(user);
-              } else {
-                int index = _performers.indexOf(oldUser);
-                if (index != -1) {
-                  _performers[index] = user;
-                }
-              }
-            });
+            // setState(() {
+            //   if (oldUser == null) {
+            //     _performers.add(user);
+            //   } else {
+            //     int index = _performers.indexOf(oldUser);
+            //     if (index != -1) {
+            //       _performers[index] = user;
+            //     }
+            //   }
+            // });
 
-            _onSubmit();
+            // _onSubmit();
           },
           child: Text(oldUser == null ? "Add" : "Update"),
         ),

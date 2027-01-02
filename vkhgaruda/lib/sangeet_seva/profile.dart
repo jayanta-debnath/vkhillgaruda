@@ -9,12 +9,13 @@ import 'package:vkhgaruda/sangeet_seva/datatypes.dart';
 import 'package:vkhgaruda/sangeet_seva/event_details.dart';
 import 'package:vkhgaruda/sangeet_seva/event_list.dart';
 import 'package:vkhgaruda/sangeet_seva/profile_details.dart';
+import 'package:vkhgaruda/sangeet_seva/ssutils.dart';
 import 'package:vkhpackages/vkhpackages.dart';
 
 class Profile extends StatefulWidget {
   final String title;
   final String? splashImage;
-  final PerformerProfile
+  final PerformerProfileMini
       profile; // this page is not expected to update profile info
   final bool? addEvent;
 
@@ -35,6 +36,7 @@ class _ProfileState extends State<Profile> {
   final Lock _lock = Lock();
   bool _isLoading = true;
   bool _isAdmin = false;
+  PerformerProfile? _profile;
 
   // lists
 
@@ -73,13 +75,7 @@ class _ProfileState extends State<Profile> {
 
     await _lock.synchronized(() async {
       // your code here
-
-      // read database and populate data
-      String dbdate = DateFormat("yyyy-MM-dd").format(DateTime.now());
-      String dbpath = "${Const().dbrootGaruda}/Deepotsava/Sales/$dbdate";
-
-      // listen for database events
-      _addListeners(dbpath);
+      _profile = await SSUtils().getPerformerProfileById(widget.profile.id);
     });
 
     if (widget.addEvent == true) {
@@ -94,121 +90,89 @@ class _ProfileState extends State<Profile> {
     _keyEventList.currentState?.refresh();
   }
 
-  void _addData(Map data) {
-    setState(() {});
-  }
-
-  void _addListeners(String dbpath) {
-    for (var listener in _listeners) {
-      listener.cancel();
-    }
-    FB().listenForChange(
-      dbpath,
-      FBCallbacks(
-        // add
-        add: (data) {
-          _addData(data);
-        },
-
-        // edit
-        edit: () {
-          refresh();
-        },
-
-        // delete
-        delete: (data) async {
-          _deleteData(data);
-        },
-
-        // get listeners
-        getListeners: (listeners) {
-          _listeners = listeners;
-        },
-      ),
-    );
-  }
-
   Widget _createProfileHeader(BuildContext context) {
     return Widgets().createTopLevelCard(
       context: context,
       child: Column(
         children: [
-          ListTileCompact(
-            leading: (widget.profile.profilePicUrl == null ||
-                    widget.profile.profilePicUrl!.isEmpty)
-                ? null
-                : Padding(
-                    padding: const EdgeInsets.only(right: 4.0),
-                    child: CircleAvatar(
-                      radius: 30,
-                      backgroundImage:
-                          NetworkImage(widget.profile.profilePicUrl!),
-                      backgroundColor: Colors.grey[300],
+          if (_profile != null)
+            ListTileCompact(
+              leading: (_profile!.profilePicUrl == null ||
+                      _profile!.profilePicUrl!.isEmpty)
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(right: 4.0),
+                      child: CircleAvatar(
+                        radius: 30,
+                        backgroundImage: NetworkImage(_profile!.profilePicUrl!),
+                        backgroundColor: Colors.grey[300],
+                      ),
+                    ),
+              title: Text(widget.profile.name),
+              subtitle:
+                  Text("ID: ${widget.profile.id.toString().padLeft(4, '0')}"),
+              infotext: _profile!.exps == null
+                  ? null
+                  : Widgets().createResponsiveRow(
+                      context,
+                      List.generate(_profile!.exps!.length, (i) {
+                        bool putSeparator = (i < _profile!.exps!.length - 1);
+                        return Text(
+                            "${_profile!.exps![i].subcategory}: ${_profile!.exps![i].yrs} yrs${putSeparator ? ',' : ''}");
+                      })),
+              trailing: Row(
+                children: [
+                  // call button
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: InkWell(
+                      onTap: () {
+                        launchUrl(
+                          Uri(scheme: 'tel', path: _profile!.mobile),
+                          mode: LaunchMode.externalApplication,
+                        );
+                      },
+                      child: Column(
+                        children: [
+                          Icon(Icons.phone),
+                          Text(
+                            "Call",
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall!
+                                .copyWith(
+                                    color: Theme.of(context).primaryColor),
+                          )
+                        ],
+                      ),
                     ),
                   ),
-            title: Text(widget.profile.name),
-            subtitle:
-                Text("ID: ${widget.profile.id.toString().padLeft(4, '0')}"),
-            infotext: widget.profile.exps == null
-                ? null
-                : Widgets().createResponsiveRow(
-                    context,
-                    List.generate(widget.profile.exps!.length, (i) {
-                      bool putSeparator = (i < widget.profile.exps!.length - 1);
-                      return Text(
-                          "${widget.profile.exps![i].subcategory}: ${widget.profile.exps![i].yrs} yrs${putSeparator ? ',' : ''}");
-                    })),
-            trailing: Row(
-              children: [
-                // call button
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: InkWell(
-                    onTap: () {
-                      launchUrl(
-                        Uri(scheme: 'tel', path: widget.profile.mobile),
-                        mode: LaunchMode.externalApplication,
-                      );
-                    },
-                    child: Column(
-                      children: [
-                        Icon(Icons.phone),
-                        Text(
-                          "Call",
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall!
-                              .copyWith(color: Theme.of(context).primaryColor),
-                        )
-                      ],
-                    ),
-                  ),
-                ),
 
-                // message button
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: InkWell(
-                    onTap: () {
-                      Utils().sendWhatsAppOrMessage(widget.profile.mobile, "");
-                    },
-                    child: Column(
-                      children: [
-                        Icon(Icons.message),
-                        Text(
-                          "Message",
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall!
-                              .copyWith(color: Theme.of(context).primaryColor),
-                        )
-                      ],
+                  // message button
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: InkWell(
+                      onTap: () {
+                        Utils().sendWhatsAppOrMessage(_profile!.mobile, "");
+                      },
+                      child: Column(
+                        children: [
+                          Icon(Icons.message),
+                          Text(
+                            "Message",
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall!
+                                .copyWith(
+                                    color: Theme.of(context).primaryColor),
+                          )
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
 
           // view details
           TextButton(
@@ -218,7 +182,7 @@ class _ProfileState extends State<Profile> {
               MaterialPageRoute(
                 builder: (context) => ProfileDetails(
                   title: widget.profile.name,
-                  oldUserDetails: widget.profile,
+                  oldUserDetails: _profile,
                 ),
               ),
             ),
@@ -228,16 +192,13 @@ class _ProfileState extends State<Profile> {
     );
   }
 
-  void _deleteData(Map data) {
-    setState(() {});
-  }
-
   Future<void> _deleteUser(BuildContext context) async {
+    if (_profile == null) return;
+
     await Widgets().showConfirmDialog(
         context, "Are you sure to delete ${widget.profile.name}", "Delete",
         () async {
-      String dbpath =
-          "${Const().dbrootSangeetSeva}/Users/${widget.profile.mobile}";
+      String dbpath = "${Const().dbrootSangeetSeva}/Users/${_profile!.mobile}";
       FB().deleteValue(path: dbpath);
 
       Navigator.pop(context);
@@ -245,12 +206,14 @@ class _ProfileState extends State<Profile> {
   }
 
   void _onAddNewEvent() {
+    if (_profile == null) return;
+
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => EventDetails(
           title: "Event registration",
-          profile: widget.profile,
+          profile: _profile!,
         ),
       ),
     );
@@ -301,11 +264,12 @@ class _ProfileState extends State<Profile> {
                         "Concerts for ${widget.profile.name}",
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
-                      EventList(
-                        key: _keyEventList,
-                        profile: widget.profile,
-                        eventLstType: "ByMobile",
-                      ),
+                      if (_profile != null)
+                        EventList(
+                          key: _keyEventList,
+                          profile: _profile,
+                          eventLstType: "ByMobile",
+                        ),
 
                       // leave some space at bottom
                       SizedBox(height: 100),

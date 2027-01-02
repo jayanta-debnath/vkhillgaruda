@@ -139,11 +139,13 @@ class Slot {
 }
 
 class PerformerProfileMini {
-  String salutation;
-  String name;
-  String specialization;
+  final int id;
+  final String salutation;
+  final String name;
+  final String specialization;
 
   PerformerProfileMini({
+    required this.id,
     required this.salutation,
     required this.name,
     required this.specialization,
@@ -151,6 +153,7 @@ class PerformerProfileMini {
 
   factory PerformerProfileMini.fromJson(Map<String, dynamic> json) {
     return PerformerProfileMini(
+      id: json['id'] as int,
       salutation: json['salutation'] as String,
       name: json['name'] as String,
       specialization: json['specialization'] as String,
@@ -159,11 +162,25 @@ class PerformerProfileMini {
 
   Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'salutation': salutation,
       'name': name,
       'specialization': specialization,
     };
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PerformerProfileMini &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          salutation == other.salutation &&
+          name == other.name &&
+          specialization == other.specialization;
+
+  @override
+  int get hashCode => Object.hash(id, salutation, name, specialization);
 }
 
 class PerformerProfile {

@@ -6,6 +6,7 @@ import 'package:synchronized/synchronized.dart';
 import 'package:vkhgaruda/sangeet_seva/profile.dart';
 import 'package:vkhgaruda/sangeet_seva/profile_details.dart';
 import 'package:vkhgaruda/sangeet_seva/ssconst.dart';
+import 'package:vkhgaruda/sangeet_seva/ssutils.dart';
 import 'package:vkhpackages/vkhpackages.dart';
 import 'package:vkhgaruda/sangeet_seva/datatypes.dart';
 
@@ -27,8 +28,6 @@ class _ProfileListState extends State<ProfileList> {
   bool _isLoading = true;
   bool _expandFilters = false;
   String _filterPerformerType = "All";
-  String _filterVocalSkill = "All";
-  String _filterInstrumentalSkill = "All";
 
   // lists
   List<PerformerProfileMini> _performers = [];
@@ -144,38 +143,9 @@ class _ProfileListState extends State<ProfileList> {
 
     // performer type - vocal or instruments
     if (_filterPerformerType != "All") {
-      _performers = _performers.where((p) {
-        // if (p.exps != null) {
-        //   for (SangeetExp exp in p.exps!) {
-        //     if (exp.category == _filterPerformerType) return true;
-        //   }
-        // }
-        return false;
-      }).toList();
-    }
-
-    // vocal skill
-    if (_filterVocalSkill != "All") {
-      _performers = _performers.where((p) {
-        // if (p.exps != null) {
-        //   for (SangeetExp exp in p.exps!) {
-        //     if (exp.subcategory == _filterVocalSkill) return true;
-        //   }
-        // }
-        return false;
-      }).toList();
-    }
-
-    // instrument skill
-    if (_filterInstrumentalSkill != "All") {
-      _performers = _performers.where((p) {
-        // if (p.exps != null) {
-        //   for (SangeetExp exp in p.exps!) {
-        //     if (exp.subcategory == _filterInstrumentalSkill) return true;
-        //   }
-        // }
-        return false;
-      }).toList();
+      _performers = _performers
+          .where((p) => (p.specialization == _filterPerformerType))
+          .toList();
     }
 
     setState(() {});
@@ -253,10 +223,7 @@ class _ProfileListState extends State<ProfileList> {
                         ? Icons.filter_alt_off
                         : Icons.filter_alt)),
                 subtitle: Widgets().createResponsiveRow(context, [
-                  if (_filterPerformerType == "All" &&
-                      _filterVocalSkill == "All" &&
-                      _filterInstrumentalSkill == "All")
-                    Text("None"),
+                  if (_filterPerformerType == "All") Text("None"),
 
                   // performer type
                   if (_filterPerformerType != "All")
@@ -270,26 +237,6 @@ class _ProfileListState extends State<ProfileList> {
                             _filterPerformerType = "All";
                             _performers = _performersAll;
                           });
-                        }),
-
-                  // vocal skill
-                  if (_filterVocalSkill != "All")
-                    _createFilterChip(
-                        context: context,
-                        text: _filterVocalSkill,
-                        onClose: () {
-                          _filterVocalSkill = "All";
-                          _applyFilters();
-                        }),
-
-                  // instrument skill
-                  if (_filterInstrumentalSkill != "All")
-                    _createFilterChip(
-                        context: context,
-                        text: _filterInstrumentalSkill,
-                        onClose: () {
-                          _filterInstrumentalSkill = "All";
-                          _applyFilters();
                         }),
                 ])),
 
@@ -322,60 +269,6 @@ class _ProfileListState extends State<ProfileList> {
                       ),
                     ],
                   ),
-
-                  // vocal skills e.g. Hindustani, Carnatic
-                  SizedBox(
-                    height: 8,
-                  ),
-                  Row(
-                    children: [
-                      Expanded(flex: 2, child: Text("Vocal skill: ")),
-                      Expanded(
-                        flex: 8,
-                        child: DropdownButton<String>(
-                          isExpanded: true,
-                          value: _filterVocalSkill,
-                          items: vocalSkills.map((item) {
-                            return DropdownMenuItem(
-                              value: item,
-                              child: Text(item),
-                            );
-                          }).toList(),
-                          onChanged: (value) {
-                            _filterVocalSkill = value ?? "All";
-                            _applyFilters();
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  // instrument skills e.g. Tabla, Sitar
-                  SizedBox(
-                    height: 8,
-                  ),
-                  Row(
-                    children: [
-                      Expanded(flex: 2, child: Text("Instrument skill: ")),
-                      Expanded(
-                        flex: 8,
-                        child: DropdownButton<String>(
-                          isExpanded: true,
-                          value: _filterInstrumentalSkill,
-                          items: instrumentSkills.map((item) {
-                            return DropdownMenuItem(
-                              value: item,
-                              child: Text(item),
-                            );
-                          }).toList(),
-                          onChanged: (value) {
-                            _filterInstrumentalSkill = value ?? "All";
-                            _applyFilters();
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
                 ],
               ),
           ],
@@ -385,7 +278,7 @@ class _ProfileListState extends State<ProfileList> {
   }
 
   Widget _createPerformerCard(int index) {
-    var member = _performers[index];
+    PerformerProfileMini member = _performers[index];
     return ListTile(
       onTap: () {
         // Navigator.push(

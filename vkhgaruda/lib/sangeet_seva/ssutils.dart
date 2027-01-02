@@ -39,6 +39,20 @@ class SSUtils {
     );
   }
 
+  Future<PerformerProfile?> getPerformerProfileById(int id) async {
+    var usersJson = await FB().getJson(
+      path: "${Const().dbrootSangeetSeva}/Users",
+    );
+
+    for (var userJson in usersJson.values) {
+      PerformerProfile profile =
+          Utils().convertRawToDatatype(userJson, PerformerProfile.fromJson);
+      if (profile.id == id) return profile;
+    }
+
+    return null;
+  }
+
   Future<int> getNextUserId() async {
     Map? users = await FB().getValue(
       path: "${Const().dbrootSangeetSeva}/Users",

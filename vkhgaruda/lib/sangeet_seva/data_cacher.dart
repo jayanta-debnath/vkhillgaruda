@@ -33,6 +33,7 @@ class DataCacher {
               Utils().convertRawToDatatype(data, PerformerProfile.fromJson);
 
           PerformerProfileMini profileMini = PerformerProfileMini(
+              id: profile.id,
               salutation: profile.salutation,
               name: profile.name,
               specialization: (profile.exps == null || profile.exps!.isEmpty)
@@ -46,7 +47,25 @@ class DataCacher {
 
         // edit
         edit: () {
-          // refresh();
+          // nothing to do
+        },
+
+        // edit with data
+        editWithData: (data) {
+          PerformerProfile profile =
+              Utils().convertRawToDatatype(data, PerformerProfile.fromJson);
+
+          PerformerProfileMini profileMini = PerformerProfileMini(
+              id: profile.id,
+              salutation: profile.salutation,
+              name: profile.name,
+              specialization: (profile.exps == null || profile.exps!.isEmpty)
+                  ? ""
+                  : profile.exps![0].category);
+
+          FB().setJson(
+              path: "$dbpathOutput/${profile.mobile}",
+              json: profileMini.toJson());
         },
 
         // delete
