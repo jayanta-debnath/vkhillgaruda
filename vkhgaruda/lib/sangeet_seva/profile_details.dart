@@ -107,7 +107,7 @@ class ProfileDetailsState extends State<ProfileDetails> {
         _mobileController.text = _profile!.mobile;
         _profilePicUrl = _profile!.profilePicUrl ?? "";
         _credController.text = _profile!.credentials;
-        _exp = _profile!.exps;
+        _exp = _profile!.exps ?? [];
         _youtubeLinks = _profile!.youtubeUrls;
         _audioClips = _profile!.audioClipUrls;
       }
@@ -357,7 +357,7 @@ class ProfileDetailsState extends State<ProfileDetails> {
             "Delete",
             () async {
               setState(() {
-                _exp.removeAt(index);
+                _exp!.removeAt(index);
               });
 
               if (widget.oldUserDetails != null) {

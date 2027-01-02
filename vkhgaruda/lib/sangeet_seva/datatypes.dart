@@ -272,7 +272,7 @@ class PerformerProfile {
         mobile,
         profilePicUrl,
         credentials,
-        Object.hashAll(exps),
+        exps == null ? null : Object.hashAll(exps!),
         Object.hashAll(youtubeUrls),
         Object.hashAll(audioClipUrls),
         fcmToken,

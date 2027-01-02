@@ -144,8 +144,10 @@ class _ProfileListState extends State<ProfileList> {
     // performer type - vocal or instruments
     if (_filterPerformerType != "All") {
       _performers = _performers.where((p) {
-        for (SangeetExp exp in p.exps) {
-          if (exp.category == _filterPerformerType) return true;
+        if (p.exps != null) {
+          for (SangeetExp exp in p.exps!) {
+            if (exp.category == _filterPerformerType) return true;
+          }
         }
         return false;
       }).toList();
@@ -154,8 +156,10 @@ class _ProfileListState extends State<ProfileList> {
     // vocal skill
     if (_filterVocalSkill != "All") {
       _performers = _performers.where((p) {
-        for (SangeetExp exp in p.exps) {
-          if (exp.subcategory == _filterVocalSkill) return true;
+        if (p.exps != null) {
+          for (SangeetExp exp in p.exps!) {
+            if (exp.subcategory == _filterVocalSkill) return true;
+          }
         }
         return false;
       }).toList();
@@ -164,8 +168,10 @@ class _ProfileListState extends State<ProfileList> {
     // instrument skill
     if (_filterInstrumentalSkill != "All") {
       _performers = _performers.where((p) {
-        for (SangeetExp exp in p.exps) {
-          if (exp.subcategory == _filterInstrumentalSkill) return true;
+        if (p.exps != null) {
+          for (SangeetExp exp in p.exps!) {
+            if (exp.subcategory == _filterInstrumentalSkill) return true;
+          }
         }
         return false;
       }).toList();
@@ -405,7 +411,7 @@ class _ProfileListState extends State<ProfileList> {
         child: Row(
           children: [
             // exp
-            if (member.exps.isNotEmpty)
+            if (member.exps != null && member.exps!.isNotEmpty)
               Row(
                 children: [
                   Icon(
@@ -413,7 +419,7 @@ class _ProfileListState extends State<ProfileList> {
                     size: 16,
                   ),
                   SizedBox(width: 5),
-                  Text(member.exps[0].category),
+                  Text(member.exps![0].category),
                 ],
               ),
 

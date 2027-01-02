@@ -31,8 +31,8 @@ class _SangeetSevaState extends State<SangeetSeva> {
   // lists
 
   // controllers, listeners and focus nodes
-  List<StreamSubscription<DatabaseEvent>> _listeners = [];
-  List<StreamSubscription<DatabaseEvent>> _listenersDataCacher = [];
+  final List<StreamSubscription<DatabaseEvent>> _listeners = [];
+  final List<StreamSubscription<DatabaseEvent>> _listenersDataCacher = [];
 
   @override
   initState() {
@@ -54,7 +54,13 @@ class _SangeetSevaState extends State<SangeetSeva> {
     });
 
     // cache firebase data
-    _listenersDataCacher = DataCacher().run();
+    for (var element in _listenersDataCacher) {
+      element.cancel();
+    }
+    _listenersDataCacher.clear();
+    DataCacher().run().then((listeners) {
+      _listenersDataCacher.addAll(listeners);
+    });
 
     refresh();
   }

@@ -232,13 +232,15 @@ class _EventDetailsState extends State<EventDetails> {
             title: Text(widget.profile.name),
             subtitle:
                 Text("ID: ${widget.profile.id.toString().padLeft(4, '0')}"),
-            infotext: Widgets().createResponsiveRow(
-                context,
-                List.generate(widget.profile.exps.length, (i) {
-                  bool putSeparator = (i < widget.profile.exps.length - 1);
-                  return Text(
-                      "${widget.profile.exps[i].subcategory}: ${widget.profile.exps[i].yrs} yrs${putSeparator ? ',' : ''}");
-                })),
+            infotext: widget.profile.exps == null
+                ? null
+                : Widgets().createResponsiveRow(
+                    context,
+                    List.generate(widget.profile.exps!.length, (i) {
+                      bool putSeparator = (i < widget.profile.exps!.length - 1);
+                      return Text(
+                          "${widget.profile.exps![i].subcategory}: ${widget.profile.exps![i].yrs} yrs${putSeparator ? ',' : ''}");
+                    })),
             trailing: Row(
               children: [
                 // call button

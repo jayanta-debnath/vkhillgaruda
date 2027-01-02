@@ -35,7 +35,13 @@ class DataCacher {
           PerformerProfileMini profileMini = PerformerProfileMini(
               salutation: profile.salutation,
               name: profile.name,
-              specialization: profile.exps[0].category);
+              specialization: (profile.exps == null || profile.exps!.isEmpty)
+                  ? ""
+                  : profile.exps![0].category);
+
+          FB().setJson(
+              path: "$dbpathOutput/${profile.mobile}",
+              json: profileMini.toJson());
         },
 
         // edit
