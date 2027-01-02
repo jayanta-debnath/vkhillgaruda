@@ -130,6 +130,20 @@ class ProfileDetailsState extends State<ProfileDetails> {
     return _profile;
   }
 
+  Future<void> _deleteUser(BuildContext context) async {
+    if (_profile == null) return;
+
+    await Widgets().showConfirmDialog(
+        context, "Are you sure to delete ${_profile!.name}", "Delete",
+        () async {
+      String dbpath = "${Const().dbrootSangeetSeva}/Users/${_profile!.mobile}";
+      FB().deleteValue(path: dbpath);
+
+      Navigator.pop(context);
+      Navigator.pop(context);
+    });
+  }
+
   Future<void> _save({bool goback = true}) async {
     // validation of form
     if (_formKey.currentState != null && !_formKey.currentState!.validate()) {
@@ -741,6 +755,10 @@ class ProfileDetailsState extends State<ProfileDetails> {
                   color: Colors.white,
                 )),
           ),
+
+        // delete  button
+        ResponsiveToolbarAction(
+            icon: Icon(Icons.delete), onPressed: () => _deleteUser(context)),
 
         // save  button
         ResponsiveToolbarAction(

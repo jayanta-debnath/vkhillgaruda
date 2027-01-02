@@ -230,6 +230,18 @@ class _ProfileState extends State<Profile> {
     setState(() {});
   }
 
+  Future<void> _deleteUser(BuildContext context) async {
+    await Widgets().showConfirmDialog(
+        context, "Are you sure to delete ${widget.profile.name}", "Delete",
+        () async {
+      String dbpath =
+          "${Const().dbrootSangeetSeva}/Users/${widget.profile.mobile}";
+      FB().deleteValue(path: dbpath);
+
+      Navigator.pop(context);
+    });
+  }
+
   void _onAddNewEvent() {
     Navigator.push(
       context,
@@ -252,15 +264,10 @@ class _ProfileState extends State<Profile> {
 
           // toolbar icons
           toolbarActions: [
-            // ResponsiveToolbarAction(
-            //   icon: const Icon(Icons.playlist_add),
-            //   onPressed: () {
-            //     Navigator.push(
-            //       context,
-            //       MaterialPageRoute(builder: (context) => Placeholder()),
-            //     );
-            //   },
-            // ),
+            ResponsiveToolbarAction(
+              icon: const Icon(Icons.delete),
+              onPressed: () => _deleteUser(context),
+            ),
           ],
 
           // floating action button
@@ -289,7 +296,7 @@ class _ProfileState extends State<Profile> {
 
                       // list of events
                       Text(
-                        "Concerts registered for ${widget.profile.name}",
+                        "Concerts for ${widget.profile.name}",
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
                       EventList(

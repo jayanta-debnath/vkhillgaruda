@@ -649,7 +649,7 @@ class EventListState extends State<EventList> {
           if ((widget.eventLstType == "ByDate" && _cntEvents == 0) ||
               (widget.eventLstType == "ByMobile" && _events.isEmpty))
             Center(
-              child: Text("No events found"),
+              child: Text("No concerts found"),
             ),
 
           // leave some space at bottom
