@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
-import 'package:vkhgaruda/sangeet_seva/datatypes.dart';
 import 'package:vkhpackages/vkhpackages.dart';
 
 class NextEvent extends StatefulWidget {
@@ -20,7 +19,7 @@ class NextEvent extends StatefulWidget {
 class NextEventState extends State<NextEvent> {
   // scalars
   bool _isLoading = true;
-  EventRecord? _nextEvent;
+  dynamic _nextEvent;
 
   // controllers, listeners and focus nodes
   List<StreamSubscription<DatabaseEvent>> _listeners = [];
@@ -94,9 +93,12 @@ class NextEventState extends State<NextEvent> {
 
   @override
   Widget build(BuildContext context) {
-    return (_nextEvent == null) ? Container() :
-    (_isLoading ? CircularProgressIndicator() :
-    // write your widget here
-    Placeholder());
+    return (_nextEvent == null)
+        ? Container()
+        : (_isLoading
+            ? CircularProgressIndicator()
+            :
+            // write your widget here
+            Placeholder());
   }
 }
