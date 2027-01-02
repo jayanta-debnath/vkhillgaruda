@@ -85,6 +85,7 @@ class _SalesState extends State<Sales> {
     for (var listener in _listeners) {
       listener.cancel();
     }
+    
     FB().listenForChange(
       dbpath,
       FBCallbacks(

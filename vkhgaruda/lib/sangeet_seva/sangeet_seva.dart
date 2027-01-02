@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:synchronized/synchronized.dart';
+import 'package:vkhgaruda/sangeet_seva/data_cacher.dart';
 import 'package:vkhgaruda/sangeet_seva/event_list_page.dart';
 import 'package:vkhgaruda/sangeet_seva/profile_details.dart';
 import 'package:vkhgaruda/sangeet_seva/profile_list.dart';
@@ -31,6 +32,7 @@ class _SangeetSevaState extends State<SangeetSeva> {
 
   // controllers, listeners and focus nodes
   List<StreamSubscription<DatabaseEvent>> _listeners = [];
+  List<StreamSubscription<DatabaseEvent>> _listenersDataCacher = [];
 
   @override
   initState() {
@@ -51,6 +53,9 @@ class _SangeetSevaState extends State<SangeetSeva> {
       }
     });
 
+    // cache firebase data
+    _listenersDataCacher = DataCacher().run();
+
     refresh();
   }
 
@@ -60,6 +65,9 @@ class _SangeetSevaState extends State<SangeetSeva> {
 
     // clear all controllers and focus nodes
     for (var element in _listeners) {
+      element.cancel();
+    }
+    for (var element in _listenersDataCacher) {
       element.cancel();
     }
 

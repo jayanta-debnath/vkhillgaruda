@@ -173,7 +173,7 @@ class PerformerProfile {
   final String mobile;
   final String? profilePicUrl;
   final String credentials;
-  final List<SangeetExp> exps;
+  final List<SangeetExp>? exps;
   final List<String> youtubeUrls;
   final List<String> audioClipUrls;
   final List<PerformerProfileMini> referrals;
@@ -187,7 +187,7 @@ class PerformerProfile {
       required this.mobile,
       this.profilePicUrl,
       required this.credentials,
-      required this.exps,
+      this.exps,
       required this.youtubeUrls,
       required this.audioClipUrls,
       required this.referrals,
@@ -236,7 +236,7 @@ class PerformerProfile {
       'mobile': mobile,
       'profilePicUrl': profilePicUrl,
       'credentials': credentials,
-      'exps': exps.map((e) => e.toJson()).toList(),
+      'exps': exps?.map((e) => e.toJson()).toList(),
       'youtubeUrls': youtubeUrls,
       'audioClipUrls': audioClipUrls,
       'referrals': referrals.map((e) => e.toJson()).toList(),
@@ -280,7 +280,9 @@ class PerformerProfile {
       );
 }
 
-bool _sameList<T>(List<T> left, List<T> right) {
+bool _sameList<T>(List<T>? left, List<T>? right) {
+  if (identical(left, right)) return true;
+  if (left == null || right == null) return false;
   if (left.length != right.length) return false;
   for (var i = 0; i < left.length; i++) {
     if (left[i] != right[i]) return false;
