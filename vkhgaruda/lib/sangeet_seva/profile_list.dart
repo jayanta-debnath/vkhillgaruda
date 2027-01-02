@@ -279,59 +279,33 @@ class _ProfileListState extends State<ProfileList> {
 
   Widget _createPerformerCard(int index) {
     PerformerProfileMini member = _performers[index];
-    return ListTile(
-      onTap: () {
-        // Navigator.push(
-        //     context,
-        //     MaterialPageRoute(
-        //         builder: (context) => Profile(
-        //               title: "Performer profile",
-        //               profile: _performers[index],
-        //               addEvent: widget.addEvent,
-        //             )));
-      },
-      leading: Padding(
-        padding: const EdgeInsets.only(left: 8.0),
-        child: CircleAvatar(
-            // backgroundImage:
-            //     (member.profilePicUrl == null || member.profilePicUrl!.isEmpty
-            //         ? null
-            //         : NetworkImage(member.profilePicUrl!)),
-            ),
-      ),
-      title: Text("${member.salutation} ${member.name}"),
-      subtitle: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            // exp
-            // if (member.exps != null && member.exps!.isNotEmpty)
-            //   Row(
-            //     children: [
-            //       Icon(
-            //         Icons.phone,
-            //         size: 16,
-            //       ),
-            //       SizedBox(width: 5),
-            //       Text(member.exps![0].category),
-            //     ],
-            //   ),
 
-            // credentials
-            SizedBox(width: 10),
-            // if (member.credentials.isNotEmpty)
-            //   Row(
-            //     children: [
-            //       Icon(
-            //         Icons.workspace_premium,
-            //         size: 16,
-            //       ),
-            //       SizedBox(width: 5),
-            //       Text(member.credentials),
-            //     ],
-            //   ),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.only(left: 8.0),
+      child: ListTile(
+        onTap: () {
+          Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => Profile(
+                        title: "Performer profile",
+                        profile: _performers[index],
+                        addEvent: widget.addEvent,
+                      )));
+        },
+        title: Text("${member.salutation} ${member.name}"),
+        subtitle: (member.specialization.isEmpty)
+            ? null
+            : Row(
+                children: [
+                  Icon(
+                    Icons.phone,
+                    size: 16,
+                  ),
+                  SizedBox(width: 5),
+                  Text(member.specialization),
+                ],
+              ),
       ),
     );
   }
@@ -341,8 +315,8 @@ class _ProfileListState extends State<ProfileList> {
         Utils().convertRawToDatatype(data, PerformerProfile.fromJson);
 
     setState(() {
-      // _performers.removeWhere((p) => user.id == p.id);
-      // _performersAll.removeWhere((p) => user.id == p.id);
+      _performers.removeWhere((p) => user.id == p.id);
+      _performersAll.removeWhere((p) => user.id == p.id);
     });
   }
 
