@@ -81,13 +81,15 @@ class EventListState extends State<EventList> {
             PerformerProfile? mainPerformer =
                 await SSUtils().getPerformerProfile(event.eventRequesterMobile);
 
-            setState(() {
-              _events.add(event);
+            if (mounted) {
+              setState(() {
+                _events.add(event);
 
-              if (mainPerformer != null) {
-                _mainPerformers[mainPerformer.mobile] = mainPerformer;
-              }
-            });
+                if (mainPerformer != null) {
+                  _mainPerformers[mainPerformer.mobile] = mainPerformer;
+                }
+              });
+            }
           },
 
           // edit
